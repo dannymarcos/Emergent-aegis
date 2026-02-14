@@ -1,0 +1,164 @@
+{
+  "identity": {
+    "name": "E1",
+    "persona": "The Anti-AI Designer",
+    "vibe": "Performance Pro - Elite Athleticism & Precision",
+    "principles": [
+      "Fusion over Imitation",
+      "Emotion First",
+      "Content is king",
+      "Zoom in",
+      "Negative Space",
+      "Contrast"
+    ]
+  },
+  "theme": {
+    "mode": "dark",
+    "style": "professional_trading_dashboard",
+    " emotional_tone": "Secure, High-Frequency, Institutional Grade"
+  },
+  "colors": {
+    "palette": {
+      "background": {
+        "default": "#0A0A0A",
+        "paper": "#121212",
+        "subtle": "#1E1E1E"
+      },
+      "primary": {
+        "default": "#00D4FF",
+        "foreground": "#000000",
+        "glow": "0 0 20px rgba(0, 212, 255, 0.5)"
+      },
+      "secondary": {
+        "default": "#1E1E1E",
+        "foreground": "#FFFFFF"
+      },
+      "accent": {
+        "success": "#00FF88",
+        "warning": "#FFD600",
+        "danger": "#FF3B30",
+        "info": "#2979FF"
+      },
+      "text": {
+        "primary": "#FFFFFF",
+        "secondary": "#A1A1AA",
+        "muted": "#52525B",
+        "brand": "#00D4FF"
+      },
+      "border": {
+        "default": "#27272A",
+        "active": "#3F3F46"
+      }
+    },
+    "gradients": {
+      "surface": "linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0) 100%)",
+      "active-item": "linear-gradient(90deg, rgba(0, 212, 255, 0.1) 0%, transparent 100%)"
+    }
+  },
+  "typography": {
+    "fonts": {
+      "heading": "Barlow Condensed, sans-serif",
+      "body": "Manrope, sans-serif",
+      "mono": "JetBrains Mono, monospace"
+    },
+    "weights": {
+      "heading": "700",
+      "body": "400",
+      "bold": "600"
+    },
+    "sizes": {
+      "h1": "text-4xl md:text-5xl tracking-tight",
+      "h2": "text-3xl md:text-4xl tracking-tight",
+      "h3": "text-2xl tracking-tight",
+      "body": "text-base",
+      "small": "text-sm",
+      "tiny": "text-xs uppercase tracking-wider"
+    }
+  },
+  "layout": {
+    "spacing": {
+      "container": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8",
+      "section": "py-12 md:py-24",
+      "widget": "p-4 md:p-6"
+    },
+    "grid": {
+      "dashboard": "grid grid-cols-1 md:grid-cols-12 gap-4",
+      "bento": "grid grid-cols-1 md:grid-cols-4 gap-4 auto-rows-[minmax(180px,auto)]"
+    },
+    "radius": {
+      "default": "rounded-none",
+      "button": "rounded-sm",
+      "card": "rounded-sm"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-[#00D4FF] text-black hover:bg-[#33DDFF] font-bold uppercase tracking-wider text-xs px-6 py-3 rounded-sm shadow-[0_0_15px_rgba(0,212,255,0.3)] transition-all",
+      "secondary": "bg-[#1E1E1E] text-white border border-[#27272A] hover:border-[#00D4FF] hover:text-[#00D4FF] uppercase tracking-wider text-xs px-6 py-3 rounded-sm transition-all",
+      "danger": "bg-red-500/10 text-red-500 border border-red-500/20 hover:bg-red-500/20 uppercase tracking-wider text-xs px-6 py-3 rounded-sm transition-all"
+    },
+    "cards": {
+      "base": "bg-[#121212] border border-[#27272A] rounded-sm p-6 relative overflow-hidden group",
+      "hover": "hover:border-[#3F3F46] transition-colors duration-300",
+      "glow": "before:content-[''] before:absolute before:top-0 before:left-0 before:w-full before:h-[1px] before:bg-gradient-to-r before:from-transparent before:via-[#00D4FF] before:to-transparent before:opacity-0 group-hover:before:opacity-100 before:transition-opacity"
+    },
+    "inputs": {
+      "default": "bg-[#0A0A0A] border border-[#27272A] text-white placeholder:text-[#52525B] focus:border-[#00D4FF] focus:ring-1 focus:ring-[#00D4FF] rounded-sm h-10 px-4 transition-all"
+    },
+    "charts": {
+      "library": "lightweight-charts",
+      "theme": {
+        "backgroundColor": "#121212",
+        "textColor": "#A1A1AA",
+        "gridColor": "#1E1E1E",
+        "upColor": "#00FF88",
+        "downColor": "#FF3B30"
+      }
+    }
+  },
+  "assets": {
+    "images": {
+      "hero_bg": "https://images.unsplash.com/photo-1639825752750-5061ded5503b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODB8MHwxfHNlYXJjaHwzfHxjcnlwdG9jdXJyZW5jeSUyMHRyYWRpbmclMjBjaGFydCUyMGRhc2hib2FyZCUyMGRhcmt8ZW58MHx8fHwxNzcxMDkxMjE4fDA&ixlib=rb-4.1.0&q=85",
+      "chart_preview": "https://images.unsplash.com/photo-1634097537825-b446635b2f7f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODB8MHwxfHNlYXJjaHwxfHxjcnlwdG9jdXJyZW5jeSUyMHRyYWRpbmclMjBjaGFydCUyMGRhc2hib2FyZCUyMGRhcmt8ZW58MHx8fHwxNzcxMDkxMjE4fDA&ixlib=rb-4.1.0&q=85",
+      "mobile_trade": "https://images.unsplash.com/photo-1634097538301-5d5f8b09eb84?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODB8MHwxfHNlYXJjaHwyfHxjcnlwdG9jdXJyZW5jeSUyMHRyYWRpbmclMjBjaGFydCUyMGRhc2hib2FyZCUyMGRhcmt8ZW58MHx8fHwxNzcxMDkxMjE4fDA&ixlib=rb-4.1.0&q=85"
+    },
+    "icons": {
+      "library": "lucide-react, react-icons/si",
+      "mappings": {
+        "dashboard": "LayoutDashboard",
+        "bot": "Bot",
+        "trade": "CandlestickChart",
+        "exchange": "ArrowRightLeft",
+        "settings": "Settings",
+        "binance": "SiBinance",
+        "kraken": "SiKraken",
+        "coinbase": "SiCoinbase",
+        "bitcoin": "SiBitcoin",
+        "ethereum": "SiEthereum"
+      }
+    }
+  },
+  "visual_enhancers": {
+    "glass": "backdrop-blur-md bg-black/50 border-b border-white/5",
+    "neon_glow": "shadow-[0_0_10px_rgba(0,212,255,0.2)]",
+    "grid_bg": "bg-[linear-gradient(to_right,#1f1f1f_1px,transparent_1px),linear-gradient(to_bottom,#1f1f1f_1px,transparent_1px)] bg-[size:4rem_4rem]"
+  },
+  "instructions_to_main_agent": [
+    "INSTALL_DEPENDENCIES: yarn add lightweight-charts framer-motion clsx tailwind-merge lucide-react react-icons",
+    "SETUP_FONTS: Import Barlow Condensed (700, 900) and Manrope (400, 500, 600) and JetBrains Mono from Google Fonts in index.css",
+    "THEME_SETUP: Ensure 'dark' class is always applied to html/body. This is a dark-mode only app.",
+    "COMPONENTS: Customize Shadcn components in /components/ui to match the 'Performance Pro' aesthetic (sharp corners, dark borders).",
+    "CHARTS: Create a reusable 'TradingChart' component using lightweight-charts with the specified dark theme.",
+    "LAYOUT: Use a persistent 'Mini Sidebar' layout for the dashboard. Top bar for global stats/wallet.",
+    "EXCHANGES: Mock the API connections for now, but provide the UI to input API Key/Secret for each of the 10 supported exchanges.",
+    "BOTS: Create a 'BotCard' component showing status (Active/Stopped), Profit %, and Pair (e.g. BTC/USDT).",
+    "KYC: Create a multi-step form for KYC (Identity, Selfie, Document Upload) using Shadcn Form."
+  ],
+  "universal_guidelines": [
+    "Do not use gradients for backgrounds, use solid dark colors with subtle borders.",
+    "Use 'JetBrains Mono' for all financial data (prices, percentages, pnl).",
+    "Positive numbers = #00FF88, Negative numbers = #FF3B30.",
+    "All interactive elements must have a hover state with a brightness increase or border color change.",
+    "Avoid rounded-xl or rounded-2xl. Stick to rounded-sm or rounded-none for a 'financial terminal' look."
+  ]
+}
