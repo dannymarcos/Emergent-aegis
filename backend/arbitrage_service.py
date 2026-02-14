@@ -1,8 +1,8 @@
 import logging
 from typing import List, Dict
 from motor.motor_asyncio import AsyncIOMotorDatabase
-from backend.exchange_service import ExchangeService
-from backend.encryption import decrypt_data
+from exchange_service import ExchangeService
+from encryption import decrypt_data
 import ccxt
 
 logger = logging.getLogger(__name__)

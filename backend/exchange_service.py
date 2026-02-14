@@ -2,7 +2,7 @@ import ccxt
 from typing import Dict, List, Optional
 import logging
 from motor.motor_asyncio import AsyncIOMotorDatabase
-from backend.encryption import decrypt_data
+from encryption import decrypt_data
 
 logger = logging.getLogger(__name__)
 
