@@ -12,12 +12,12 @@ from passlib.context import CryptContext
 import aiohttp
 
 # Import models and services
-from backend.models import *
-from backend.auth import get_current_user, get_db
-from backend.encryption import encrypt_data, decrypt_data
-from backend.exchange_service import ExchangeService, SUPPORTED_EXCHANGES
-from backend.market_service import MarketDataService
-from backend.arbitrage_service import ArbitrageService
+from models import *
+from auth import get_current_user, get_db
+from encryption import encrypt_data, decrypt_data
+from exchange_service import ExchangeService, SUPPORTED_EXCHANGES
+from market_service import MarketDataService
+from arbitrage_service import ArbitrageService
 
 ROOT_DIR = Path(__file__).parent.parent
 load_dotenv(ROOT_DIR / 'backend' / '.env')
