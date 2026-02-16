@@ -677,6 +677,10 @@ async def submit_kyc(kyc_data: KYCSubmission, user: dict = Depends(get_current_u
         "document_front_url": kyc_data.document_front_url,
         "document_back_url": kyc_data.document_back_url,
         "selfie_url": kyc_data.selfie_url,
+        "address": getattr(kyc_data, 'address', ''),
+        "city": getattr(kyc_data, 'city', ''),
+        "country": getattr(kyc_data, 'country', ''),
+        "postal_code": getattr(kyc_data, 'postal_code', ''),
         "status": "pending",
         "submitted_at": datetime.now(timezone.utc).isoformat()
     }
