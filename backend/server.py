@@ -371,6 +371,14 @@ async def get_exchange_markets(exchange_id: str, user: dict = Depends(get_curren
 
 # ==================== BOT ENDPOINTS ====================
 
+@api_router.get("/bots/available")
+async def get_available_bots():
+    """Get list of available bot templates"""
+    from bots.bot_executor import BotExecutor
+    executor = BotExecutor()
+    bots = executor.get_available_bots()
+    return {"bots": bots}
+
 @api_router.post("/bots", response_model=dict)
 async def create_bot(bot_data: BotCreate, user: dict = Depends(get_current_user)):
     """Create trading bot"""
