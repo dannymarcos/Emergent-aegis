@@ -160,6 +160,10 @@ class KYCSubmission(BaseModel):
     document_front_url: str
     document_back_url: Optional[str] = None
     selfie_url: str
+    address: Optional[str] = None
+    city: Optional[str] = None
+    country: Optional[str] = None
+    postal_code: Optional[str] = None
 
 # Market Data Models
 class CryptoPrice(BaseModel):
