@@ -9,9 +9,11 @@ import AuthCallback from '@/pages/AuthCallback';
 import Dashboard from '@/pages/Dashboard';
 import Bots from '@/pages/Bots';
 import Trading from '@/pages/Trading';
+import TradingPro from '@/pages/TradingPro';
 import Arbitrage from '@/pages/Arbitrage';
 import News from '@/pages/News';
 import Settings from '@/pages/Settings';
+import KYC from '@/pages/KYC';
 import '@/App.css';
 
 const ProtectedRoute = ({ children }) => {
@@ -48,10 +50,11 @@ const AppRoutes = () => {
       <Route path="/register" element={<Register />} />
       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
       <Route path="/bots" element={<ProtectedRoute><Bots /></ProtectedRoute>} />
-      <Route path="/trading" element={<ProtectedRoute><Trading /></ProtectedRoute>} />
+      <Route path="/trading" element={<ProtectedRoute><TradingPro /></ProtectedRoute>} />
       <Route path="/arbitrage" element={<ProtectedRoute><Arbitrage /></ProtectedRoute>} />
       <Route path="/news" element={<ProtectedRoute><News /></ProtectedRoute>} />
       <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+      <Route path="/kyc" element={<ProtectedRoute><KYC /></ProtectedRoute>} />
     </Routes>
   );
 };
