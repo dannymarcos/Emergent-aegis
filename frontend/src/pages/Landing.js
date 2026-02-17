@@ -65,7 +65,7 @@ const Landing = () => {
             </div>
 
             <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 tracking-tight">
-              Multi-Exchange
+              AEGIS IA
               <span className="block text-[#00D4FF] mt-2">Trading Terminal</span>
             </h1>
             <p className="text-xl text-[#A1A1AA] mb-8 max-w-2xl mx-auto">
