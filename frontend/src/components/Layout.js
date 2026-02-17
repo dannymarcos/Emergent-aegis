@@ -1,6 +1,7 @@
 import React from 'react';
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';
+import ClawdBot from './ClawdBot';
 
 const Layout = ({ children }) => {
   return (
@@ -12,6 +13,7 @@ const Layout = ({ children }) => {
           {children}
         </main>
       </div>
+      <ClawdBot />
     </div>
   );
 };
