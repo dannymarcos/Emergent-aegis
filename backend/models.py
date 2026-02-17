@@ -43,7 +43,9 @@ class User(BaseModel):
     email: str
     name: str
     picture: Optional[str] = None
+    role: str = "user"
     kyc_status: str = "pending"
+    account_status: str = "active"
     created_at: datetime
 
 class UserSession(BaseModel):
