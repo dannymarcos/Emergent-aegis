@@ -49,20 +49,6 @@ const Login = () => {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <Label htmlFor="username">Usuario</Label>
-              <Input
-                id="username"
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                required
-                data-testid="login-username-input"
-                className="mt-1"
-                placeholder="admin, dannymarcos, etc."
-              />
-            </div>
-
-            <div>
               <Label htmlFor="email">Email</Label>
               <Input
                 id="email"
@@ -76,7 +62,7 @@ const Login = () => {
             </div>
 
             <div>
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">Contraseña</Label>
               <Input
                 id="password"
                 type="password"
@@ -94,7 +80,7 @@ const Login = () => {
               data-testid="login-submit-button"
               className="w-full bg-[#00D4FF] text-black hover:bg-[#33DDFF] font-bold uppercase tracking-wider text-xs px-6 py-3 rounded-sm shadow-[0_0_15px_rgba(0,212,255,0.3)] transition-all"
             >
-              {loading ? 'Cargando...' : 'Iniciar Sesión'}
+              {loading ? 'Iniciando...' : 'Iniciar Sesión'}
             </Button>
           </form>
 
