@@ -56,6 +56,7 @@ const AppRoutes = () => {
       <Route path="/news" element={<ProtectedRoute><News /></ProtectedRoute>} />
       <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
       <Route path="/kyc" element={<ProtectedRoute><KYC /></ProtectedRoute>} />
+      <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
     </Routes>
   );
 };
