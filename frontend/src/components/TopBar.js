@@ -8,7 +8,7 @@ const TopBar = () => {
   return (
     <div className="h-16 bg-[#121212] border-b border-[#27272A] px-6 flex items-center justify-between">
       <div>
-        <h1 className="text-xl font-bold text-white tracking-tight">ProTrade Terminal</h1>
+        <h1 className="text-xl font-bold text-white tracking-tight">AEGIS IA</h1>
         <p className="text-xs text-[#A1A1AA]">Multi-Exchange Trading Platform</p>
       </div>
 
