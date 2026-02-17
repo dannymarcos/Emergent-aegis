@@ -35,6 +35,7 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 exchange_service = ExchangeService()
 market_service = MarketDataService()
 arbitrage_service = ArbitrageService()
+clawdbot = ClawdBotBrain(db)
 
 # Create the main app
 app = FastAPI(title="ProTrade Terminal API")
