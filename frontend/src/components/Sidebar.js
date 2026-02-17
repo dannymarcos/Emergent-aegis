@@ -54,6 +54,22 @@ const Sidebar = () => {
             </Link>
           );
         })}
+
+        {/* Admin Panel Link */}
+        {isAdmin && (
+          <Link
+            to="/admin"
+            data-testid="sidebar-admin-link"
+            className={`w-12 h-12 flex items-center justify-center rounded-sm transition-all ${
+              location.pathname === '/admin'
+                ? 'bg-red-500 text-white shadow-[0_0_15px_rgba(239,68,68,0.3)]'
+                : 'text-red-400 hover:text-red-500 hover:bg-red-500/10'
+            }`}
+            title="Admin Panel"
+          >
+            <Shield size={20} />
+          </Link>
+        )}
       </nav>
 
       {/* Logout */}
