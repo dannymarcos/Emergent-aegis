@@ -100,6 +100,7 @@ class Bot(BaseModel):
     bot_id: str
     user_id: str
     name: str
+    bot_template_id: str
     exchange_id: str
     market_type: str
     symbol: str
