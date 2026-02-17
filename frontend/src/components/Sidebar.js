@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Bot, CandlestickChart, ArrowRightLeft, Newspaper, Settings, LogOut } from 'lucide-react';
+import { LayoutDashboard, Bot, CandlestickChart, ArrowRightLeft, Newspaper, Settings, LogOut, Shield } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 
 const Sidebar = () => {
