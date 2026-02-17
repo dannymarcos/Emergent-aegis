@@ -39,7 +39,7 @@ const Register = () => {
     <div className="min-h-screen flex items-center justify-center bg-[#0A0A0A] p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-[#00D4FF] mb-2">ProTrade Terminal</h1>
+          <h1 className="text-4xl font-bold text-[#00D4FF] mb-2">AEGIS IA</h1>
           <p className="text-[#A1A1AA]">Multi-Exchange Trading Platform</p>
         </div>
 
