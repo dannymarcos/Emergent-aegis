@@ -401,6 +401,7 @@ async def create_bot(bot_data: BotCreate, user: dict = Depends(get_current_user)
         "bot_id": bot_id,
         "user_id": user["user_id"],
         "name": bot_data.name,
+        "bot_template_id": bot_data.bot_template_id,
         "exchange_id": bot_data.exchange_id,
         "market_type": bot_data.market_type,
         "symbol": bot_data.symbol,
