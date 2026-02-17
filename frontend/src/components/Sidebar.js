@@ -22,6 +22,9 @@ const Sidebar = () => {
     { icon: Settings, label: 'Settings', path: '/settings' },
   ];
 
+  // Add admin link if user is admin
+  const isAdmin = user?.role === 'admin';
+
   return (
     <div className="w-20 bg-[#121212] border-r border-[#27272A] flex flex-col items-center py-6 space-y-6">
       {/* Logo */}
