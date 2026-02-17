@@ -14,6 +14,7 @@ import Arbitrage from '@/pages/Arbitrage';
 import News from '@/pages/News';
 import Settings from '@/pages/Settings';
 import KYC from '@/pages/KYC';
+import AdminDashboard from '@/pages/admin/AdminDashboard';
 import '@/App.css';
 
 const ProtectedRoute = ({ children }) => {
