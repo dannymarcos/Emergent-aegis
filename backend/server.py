@@ -820,6 +820,192 @@ async def get_dashboard_stats(user: dict = Depends(get_current_user)):
         "total_profit_usd": round(total_profit, 2)
     }
 
+# ==================== ADMIN ENDPOINTS ====================
+
+async def verify_admin(user: dict = Depends(get_current_user)):
+    """Verificar que el usuario es administrador"""
+    if user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    return user
+
+@api_router.get("/admin/stats")
+async def get_admin_stats(admin: dict = Depends(verify_admin)):
+    """Estadísticas globales para admin"""
+    total_users = await db.users.count_documents({})
+    
+    # Calcular P&L total
+    trades = await db.trades.find({}, {"_id": 0, "profit_loss_usd": 1}).to_list(10000)
+    total_pnl = sum(t.get("profit_loss_usd", 0) for t in trades if t.get("profit_loss_usd"))
+    
+    # Bots activos
+    active_bots = await db.bots.count_documents({"status": "running"})
+    
+    return {
+        "total_users": total_users,
+        "total_pnl": round(total_pnl, 2),
+        "active_bots": active_bots
+    }
+
+@api_router.get("/admin/users")
+async def get_all_users(admin: dict = Depends(verify_admin)):
+    """Lista de todos los usuarios con estadísticas"""
+    users = await db.users.find({}, {"_id": 0, "password_hash": 0}).to_list(1000)
+    
+    # Agregar estadísticas por usuario
+    for user in users:
+        # Bots count
+        user["bot_count"] = await db.bots.count_documents({"user_id": user["user_id"]})
+        
+        # P&L
+        trades = await db.trades.find({"user_id": user["user_id"]}, {"_id": 0, "profit_loss_usd": 1}).to_list(1000)
+        user["total_pnl"] = sum(t.get("profit_loss_usd", 0) for t in trades if t.get("profit_loss_usd"))
+        
+        # Status
+        user["status"] = user.get("account_status", "active")
+    
+    return {"users": users}
+
+@api_router.get("/admin/pending-users")
+async def get_pending_users(admin: dict = Depends(verify_admin)):
+    """Usuarios pendientes de aprobación"""
+    users = await db.users.find(
+        {"account_status": "pending"},
+        {"_id": 0, "password_hash": 0}
+    ).to_list(100)
+    
+    return {"users": users}
+
+@api_router.post("/admin/approve-user/{user_id}")
+async def approve_user(user_id: str, admin: dict = Depends(verify_admin)):
+    """Aprobar usuario"""
+    result = await db.users.update_one(
+        {"user_id": user_id},
+        {"$set": {"account_status": "active"}}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    return {"message": "User approved"}
+
+@api_router.post("/admin/reject-user/{user_id}")
+async def reject_user(user_id: str, admin: dict = Depends(verify_admin)):
+    """Rechazar usuario"""
+    result = await db.users.update_one(
+        {"user_id": user_id},
+        {"$set": {"account_status": "rejected"}}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    return {"message": "User rejected"}
+
+# ==================== CLAWDBOT ENDPOINTS ====================
+
+@api_router.post("/clawdbot/chat")
+async def chat_with_clawdbot(message: str, context: Optional[Dict] = None, user: dict = Depends(get_current_user)):
+    """Chat con ClawdBot"""
+    if context is None:
+        context = {}
+    
+    response = await clawdbot.process_message(user["user_id"], message, context)
+    
+    return {
+        "response": response,
+        "timestamp": datetime.now(timezone.utc).isoformat()
+    }
+
+@api_router.get("/clawdbot/history")
+async def get_clawdbot_history(user: dict = Depends(get_current_user)):
+    """Historial de conversación con ClawdBot"""
+    history = await clawdbot.get_conversation_history(user["user_id"])
+    return {"history": history}
+
+@api_router.post("/clawdbot/add-knowledge")
+async def add_clawdbot_knowledge(category: str, data: str, admin: dict = Depends(verify_admin)):
+    """Agregar conocimiento a ClawdBot (solo admin)"""
+    await clawdbot.add_knowledge(category, data)
+    return {"message": "Knowledge added successfully"}
+
+@api_router.post("/clawdbot/execute-trade")
+async def clawdbot_execute_trade(
+    exchange_id: str,
+    symbol: str,
+    side: str,
+    amount: float,
+    user: dict = Depends(get_current_user)
+):
+    """ClawdBot ejecuta un trade por el usuario"""
+    try:
+        # Ejecutar trade
+        trade_data = TradeCreate(
+            exchange_id=exchange_id,
+            symbol=symbol,
+            order_type="market",
+            side=side,
+            market_type="spot",
+            amount=amount
+        )
+        
+        # Reutilizar endpoint de trading
+        key_doc = await db.exchange_api_keys.find_one({
+            "user_id": user["user_id"],
+            "exchange_id": exchange_id
+        }, {"_id": 0})
+        
+        if not key_doc:
+            raise HTTPException(status_code=404, detail="Exchange not connected")
+        
+        exchange = await exchange_service.initialize_exchange(
+            exchange_id,
+            key_doc["api_key"],
+            decrypt_data(key_doc["api_secret_encrypted"]),
+            decrypt_data(key_doc["api_passphrase_encrypted"]) if key_doc.get("api_passphrase_encrypted") else None,
+            key_doc.get("testnet", False)
+        )
+        
+        order = await exchange_service.create_order(
+            exchange,
+            symbol,
+            "market",
+            side,
+            amount
+        )
+        
+        # Guardar en DB
+        trade_id = f"trade_{uuid.uuid4().hex[:12]}"
+        trade_doc = {
+            "trade_id": trade_id,
+            "user_id": user["user_id"],
+            "bot_id": None,
+            "exchange_id": exchange_id,
+            "symbol": symbol,
+            "order_type": "market",
+            "side": side,
+            "market_type": "spot",
+            "amount": amount,
+            "price": order.get('price', 0),
+            "leverage": 1,
+            "status": order.get('status', 'open'),
+            "order_id": order.get('id'),
+            "executed_by": "clawdbot",
+            "profit_loss_usd": None,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        
+        await db.trades.insert_one(trade_doc)
+        
+        return {
+            "message": f"Trade executed by ClawdBot: {side} {amount} {symbol}",
+            "trade_id": trade_id,
+            "order": order
+        }
+        
+    except Exception as e:
+        logger.error(f"ClawdBot trade error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 # Include the router
 app.include_router(api_router)
 
