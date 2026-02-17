@@ -82,6 +82,7 @@ class ExchangeBalance(BaseModel):
 # Bot Models
 class BotCreate(BaseModel):
     name: str
+    bot_template_id: str
     exchange_id: str
     market_type: MarketType
     symbol: str
