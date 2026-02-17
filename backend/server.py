@@ -18,6 +18,7 @@ from encryption import encrypt_data, decrypt_data
 from exchange_service import ExchangeService, SUPPORTED_EXCHANGES
 from market_service import MarketDataService
 from arbitrage_service import ArbitrageService
+from clawdbot.brain import ClawdBotBrain
 
 ROOT_DIR = Path(__file__).parent.parent
 load_dotenv(ROOT_DIR / 'backend' / '.env')
