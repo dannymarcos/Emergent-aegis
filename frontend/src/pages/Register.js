@@ -22,7 +22,14 @@ const Register = () => {
     try {
       await register(email, password, name);
       toast.success('Registration successful!');
-      navigate('/dashboard');
+      
+      // Check if user is admin
+      const response = await axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/auth/me`, { withCredentials: true });
+      if (response.data.role === 'admin') {
+        navigate('/admin');
+      } else {
+        navigate('/dashboard');
+      }
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Registration failed');
     } finally {
