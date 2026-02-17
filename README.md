@@ -1,4 +1,4 @@
-# ProTrade Terminal - Multi-Exchange Trading Platform
+# AEGIS IA - Multi-Exchange Trading Platform
 
 Plataforma profesional de trading automatizado que conecta con más de 10 exchanges de criptomonedas.
 
