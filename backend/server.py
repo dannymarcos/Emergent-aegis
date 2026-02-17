@@ -65,7 +65,9 @@ async def register(user_data: UserCreate):
         "name": user_data.name,
         "password_hash": hashed_password,
         "picture": None,
+        "role": "user",
         "kyc_status": "pending",
+        "account_status": "pending",
         "created_at": datetime.now(timezone.utc).isoformat()
     }
     
@@ -87,7 +89,9 @@ async def register(user_data: UserCreate):
         "user_id": user_id,
         "email": user_data.email,
         "name": user_data.name,
+        "role": "user",
         "kyc_status": "pending",
+        "account_status": "pending",
         "created_at": user_doc["created_at"]
     }
     
