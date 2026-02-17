@@ -28,8 +28,8 @@ const Sidebar = () => {
   return (
     <div className="w-20 bg-[#121212] border-r border-[#27272A] flex flex-col items-center py-6 space-y-6">
       {/* Logo */}
-      <div className="text-[#00D4FF] font-bold text-2xl mb-4">
-        PT
+      <div className="text-[#00D4FF] font-bold text-xl mb-4 text-center">
+        AI
       </div>
 
       {/* Menu Items */}
