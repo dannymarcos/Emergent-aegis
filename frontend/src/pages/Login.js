@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import axios from 'axios';
 
 const Login = () => {
+  const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -20,17 +21,10 @@ const Login = () => {
 
     try {
       await login(email, password);
-      toast.success('Login successful!');
-      
-      // Check if user is admin and redirect accordingly
-      const response = await axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/auth/me`, { withCredentials: true });
-      if (response.data.role === 'admin') {
-        navigate('/admin');
-      } else {
-        navigate('/dashboard');
-      }
+      toast.success('Login exitoso!');
+      navigate('/dashboard');
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Login failed');
+      toast.error(error.response?.data?.detail || 'Login fallido');
     } finally {
       setLoading(false);
     }
