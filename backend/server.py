@@ -613,6 +613,98 @@ async def get_arbitrage_opportunities(user: dict = Depends(get_current_user)):
     opportunities = await arbitrage_service.find_arbitrage_opportunities(db, user["user_id"])
     return {"opportunities": opportunities}
 
+@api_router.post("/arbitrage/transfer")
+async def transfer_between_exchanges(
+    from_exchange: str,
+    to_exchange: str,
+    currency: str,
+    amount: float,
+    user: dict = Depends(get_current_user)
+):
+    """
+    Transfer crypto between exchanges for arbitrage
+    IMPORTANTE: Esta función requiere que los exchanges soporten withdrawals/deposits
+    """
+    try:
+        # Verificar que ambos exchanges estén conectados
+        from_key = await db.exchange_api_keys.find_one({
+            "user_id": user["user_id"],
+            "exchange_id": from_exchange,
+            "is_connected": True
+        }, {"_id": 0})
+        
+        to_key = await db.exchange_api_keys.find_one({
+            "user_id": user["user_id"],
+            "exchange_id": to_exchange,
+            "is_connected": True
+        }, {"_id": 0})
+        
+        if not from_key or not to_key:
+            raise HTTPException(status_code=400, detail="Both exchanges must be connected")
+        
+        # Inicializar exchange origen
+        from_exch = await exchange_service.initialize_exchange(
+            from_exchange,
+            from_key["api_key"],
+            decrypt_data(from_key["api_secret_encrypted"]),
+            decrypt_data(from_key["api_passphrase_encrypted"]) if from_key.get("api_passphrase_encrypted") else None,
+            from_key.get("testnet", False)
+        )
+        
+        # Inicializar exchange destino
+        to_exch = await exchange_service.initialize_exchange(
+            to_exchange,
+            to_key["api_key"],
+            decrypt_data(to_key["api_secret_encrypted"]),
+            decrypt_data(to_key["api_passphrase_encrypted"]) if to_key.get("api_passphrase_encrypted") else None,
+            to_key.get("testnet", False)
+        )
+        
+        # Obtener dirección de depósito del exchange destino
+        deposit_address = await to_exch.fetch_deposit_address(currency)
+        
+        if not deposit_address or not deposit_address.get('address'):
+            raise HTTPException(
+                status_code=400, 
+                detail=f"Could not get deposit address for {currency} on {to_exchange}"
+            )
+        
+        # Realizar withdrawal del exchange origen
+        withdrawal = await from_exch.withdraw(
+            currency,
+            amount,
+            deposit_address['address'],
+            tag=deposit_address.get('tag'),  # Para monedas como XRP, XLM
+            params={}
+        )
+        
+        # Guardar registro de transferencia
+        transfer_doc = {
+            "transfer_id": f"transfer_{uuid.uuid4().hex[:12]}",
+            "user_id": user["user_id"],
+            "from_exchange": from_exchange,
+            "to_exchange": to_exchange,
+            "currency": currency,
+            "amount": amount,
+            "withdrawal_id": withdrawal.get('id'),
+            "status": "pending",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        
+        await db.arbitrage_transfers.insert_one(transfer_doc)
+        
+        return {
+            "message": "Transfer initiated successfully",
+            "transfer_id": transfer_doc["transfer_id"],
+            "withdrawal_id": withdrawal.get('id'),
+            "estimated_arrival": "10-30 minutes depending on blockchain",
+            "warning": "Monitor your deposit on the destination exchange"
+        }
+        
+    except Exception as e:
+        logger.error(f"Transfer error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 # ==================== MARKET DATA ENDPOINTS ====================
 
 @api_router.get("/market/trending")
