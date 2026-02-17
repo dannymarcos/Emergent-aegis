@@ -145,7 +145,7 @@ const Landing = () => {
       {/* Footer */}
       <div className="relative z-10 border-t border-[#27272A] py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-[#A1A1AA]">
-          <p>© 2026 ProTrade Terminal. Powered by ClawdBot AI.</p>
+          <p>© 2026 AEGIS IA. Powered by ClawdBot AI.</p>
         </div>
       </div>
     </div>
