@@ -176,6 +176,160 @@ class ClawdBotBrain:
             logger.error(f"Error processing message: {e}")
             return "Lo siento, hubo un error procesando tu mensaje. Por favor intenta de nuevo."
     
+    def _explain_trading_strategies(self) -> str:
+        """Explicación profunda de estrategias de trading"""
+        response = "📊 **ESTRATEGIAS DE TRADING - Análisis Profundo**\n\n"
+        
+        for strategy_name, strategy in self.knowledge_base["trading_strategies"].items():
+            response += f"**{strategy_name.upper()}**\n"
+            response += f"• Descripción: {strategy['description']}\n"
+            response += f"• Timeframes ideales: {', '.join(strategy['best_timeframes'])}\n"
+            response += f"• Nivel de riesgo: {strategy['risk_level']}\n"
+            response += f"• Objetivo de profit: {strategy['profit_target']}\n"
+            response += f"• Indicadores clave: {', '.join(strategy['indicators'])}\n"
+            response += f"• Explicación: {strategy['explanation']}\n\n"
+        
+        response += "💡 **Recomendación**: Empieza con swing trading o day trading. Son más manejables para principiantes."
+        return response
+    
+    def _explain_indicators(self, message: str) -> str:
+        """Explicación profunda de indicadores técnicos"""
+        response = "📈 **INDICADORES TÉCNICOS - Guía Completa**\n\n"
+        
+        for indicator_name, indicator in self.knowledge_base["technical_indicators"].items():
+            response += f"**{indicator['name']} ({indicator_name})**\n"
+            response += f"• Propósito: {indicator['purpose']}\n"
+            response += f"• Mejor para: {', '.join(indicator['best_for'])}\n"
+            response += f"• Señales:\n"
+            for signal, meaning in indicator['signals'].items():
+                response += f"  - {signal}: {meaning}\n"
+            response += f"• Explicación: {indicator['explanation']}\n\n"
+        
+        response += "⚠️ **Importante**: Nunca uses un solo indicador. Combina al menos 2-3 para confirmación."
+        return response
+    
+    def _explain_risk_management(self) -> str:
+        """Explicación profunda de gestión de riesgo"""
+        response = "🛡️ **GESTIÓN DE RIESGO - Reglas de Oro**\n\n"
+        response += "El 90% de traders pierden dinero por mala gestión de riesgo, no por mala estrategia.\n\n"
+        response += "**10 Reglas Esenciales:**\n"
+        
+        for i, tip in enumerate(self.knowledge_base["risk_management"], 1):
+            response += f"{i}. {tip}\n"
+        
+        response += "\n💰 **Ejemplo Práctico**:\n"
+        response += "Capital: $10,000\n"
+        response += "Riesgo por trade: 2% = $200\n"
+        response += "Si stop-loss es 5%, tamaño de posición: $200/0.05 = $4,000\n"
+        response += "Take-profit (ratio 2:1): 10% = $400 ganancia\n\n"
+        response += "Siguiendo estas reglas, puedes sobrevivir 50 trades perdedores seguidos antes de perder todo."
+        return response
+    
+    def _analyze_market_conditions(self) -> str:
+        """Análisis de condiciones de mercado"""
+        response = "🌍 **ANÁLISIS DE CONDICIONES DE MERCADO**\n\n"
+        response += "**Psicología del Mercado:**\n"
+        response += f"• Fear & Greed: {self.knowledge_base['market_psychology']['fear_greed']}\n\n"
+        response += f"• FOMO: {self.knowledge_base['market_psychology']['fomo']}\n\n"
+        response += f"• Paciencia: {self.knowledge_base['market_psychology']['patience']}\n\n"
+        response += f"• Disciplina: {self.knowledge_base['market_psychology']['discipline']}\n\n"
+        response += "**Cómo Analizar el Mercado:**\n"
+        response += "1. Identifica la tendencia principal (alcista, bajista, lateral)\n"
+        response += "2. Verifica volumen (volumen confirma tendencia)\n"
+        response += "3. Busca soportes y resistencias clave\n"
+        response += "4. Revisa indicadores de momentum (RSI, MACD)\n"
+        response += "5. Evalúa sentimiento general (redes sociales, news)\n\n"
+        response += "📊 Usa timeframes múltiples: 1h para entrada, 4h para tendencia, 1d para contexto."
+        return response
+    
+    def _explain_paper_vs_real(self) -> str:
+        """Explicar paper trading vs real trading"""
+        response = "💵 **PAPER TRADING vs REAL TRADING**\n\n"
+        response += "**PAPER TRADING (Dinero Ficticio)**\n"
+        response += "✅ Ventajas:\n"
+        response += "• Sin riesgo real de pérdida\n"
+        response += "• Ideal para probar estrategias\n"
+        response += "• Aprender sin presión emocional\n"
+        response += "• Balance inicial: $10,000\n"
+        response += "• Todas las funciones iguales al real\n\n"
+        response += "⚠️ Limitaciones:\n"
+        response += "• No hay emociones reales (miedo/codicia)\n"
+        response += "• Ejecución perfecta (no slippage real)\n"
+        response += "• Puede generar falsa confianza\n\n"
+        response += "**REAL TRADING (Dinero Real)**\n"
+        response += "✅ Ventajas:\n"
+        response += "• Experiencia real de mercado\n"
+        response += "• Ganancias reales\n"
+        response += "• Aprende gestión emocional\n"
+        response += "• Balance: Tu saldo en el exchange\n\n"
+        response += "⚠️ Riesgos:\n"
+        response += "• Pérdidas reales de capital\n"
+        response += "• Presión emocional alta\n"
+        response += "• Requiere capital adecuado\n\n"
+        response += "🎯 **Recomendación**: Empieza con PAPER hasta que tengas 3 meses consecutivos rentables, luego pasa a REAL con capital mínimo."
+        return response
+    
+    def _explain_bot_configuration(self) -> str:
+        """Explicar configuración de bots"""
+        response = "🤖 **CONFIGURACIÓN DE BOTS - Guía Completa**\n\n"
+        response += "**1. Selecciona Timeframe:**\n"
+        response += "• 1m-5m: Scalping (muy activo, muchos trades)\n"
+        response += "• 15m-1h: Day trading (balance entre frecuencia y calidad)\n"
+        response += "• 2h-4h: Swing trading (menos trades, más pensados)\n\n"
+        response += "**2. Modo de Trading:**\n"
+        response += "• Paper Trading: Empieza aquí SIEMPRE\n"
+        response += "• Real Trading: Solo después de validar estrategia\n\n"
+        response += "**3. Cantidad a Operar:**\n"
+        response += "• Paper: Puedes arriesgar más para aprender\n"
+        response += "• Real: Máximo 2% del capital por trade\n"
+        response += "• Ejemplo: Capital $10,000 → Trade máximo $200\n\n"
+        response += "**4. Exchange:**\n"
+        response += "• BingX: Comisiones más bajas (0.05%)\n"
+        response += "• Binance: Más liquidez\n"
+        response += "• Considera comisiones en tu estrategia\n\n"
+        response += "**5. Símbolo:**\n"
+        response += "• BTC/USDT: Más estable, menos volatilidad\n"
+        response += "• ETH/USDT: Balance entre volatilidad y seguridad\n"
+        response += "• Altcoins: Mayor volatilidad = mayor riesgo/reward\n\n"
+        response += "🎯 **Configuración Recomendada para Principiantes:**\n"
+        response += "• Timeframe: 1h\n"
+        response += "• Modo: Paper Trading\n"
+        response += "• Cantidad: 0.001 BTC (~$60)\n"
+        response += "• Exchange: Binance o BingX\n"
+        response += "• Símbolo: BTC/USDT"
+        return response
+    
+    def _general_help(self) -> str:
+        """Ayuda general"""
+        response = "👋 **¡Hola! Soy ClawdBot con Razonamiento Profundo**\n\n"
+        response += "Puedo ayudarte con análisis detallado en:\n\n"
+        response += "📊 **Estrategias de Trading**\n"
+        response += "• Scalping, Day Trading, Swing Trading\n"
+        response += "• Mejores timeframes para cada estrategia\n"
+        response += "• Indicadores recomendados\n\n"
+        response += "📈 **Indicadores Técnicos**\n"
+        response += "• RSI, MACD, Bollinger Bands\n"
+        response += "• Cómo interpretar señales\n"
+        response += "• Combinaciones efectivas\n\n"
+        response += "🛡️ **Gestión de Riesgo**\n"
+        response += "• Reglas de oro del risk management\n"
+        response += "• Cálculo de tamaño de posición\n"
+        response += "• Stop-loss y take-profit\n\n"
+        response += "🤖 **Configuración de Bots**\n"
+        response += "• Paper Trading vs Real Trading\n"
+        response += "• Selección de timeframes\n"
+        response += "• Optimización de parámetros\n\n"
+        response += "🌍 **Análisis de Mercado**\n"
+        response += "• Psicología del mercado\n"
+        response += "• Identificación de tendencias\n"
+        response += "• Timing de entrada/salida\n\n"
+        response += "💡 **Pregúntame cualquier cosa sobre trading. Mi razonamiento profundo te dará explicaciones detalladas con ejemplos prácticos.**"
+        return response
+    
+    def _intelligent_response(self, message: str) -> str:
+        """Respuesta inteligente general"""
+        return f"📚 Entiendo que quieres saber sobre: **{message}**\n\nPermíteme ayudarte:\n\n• Si buscas información sobre estrategias, pregúntame sobre 'estrategias de trading'\n• Para indicadores técnicos, pregunta sobre 'RSI', 'MACD' o 'indicadores'\n• Si necesitas ayuda con gestión de riesgo, pregunta sobre 'riesgo' o 'stop loss'\n• Para configurar bots, pregunta 'cómo configurar bot'\n• Para análisis de mercado, pregunta 'condiciones de mercado'\n\nEstoy aquí para darte análisis profundo con ejemplos prácticos. 🚀"
+    
     async def get_conversation_history(self, user_id: str, limit: int = 50) -> List[Dict]:
         """Get conversation history for a user"""
         try:
