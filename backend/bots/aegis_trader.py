@@ -183,6 +183,7 @@ class AegisTrader:
             leverage: Apalancamiento para futures
             user_id: ID del usuario
             bot_id: ID del bot
+            paper_trading: Si True, simula el trade sin ejecutarlo realmente
         
         Returns:
             Dict con información de la orden o None si es hold
@@ -196,19 +197,41 @@ class AegisTrader:
             ticker = await exchange.fetch_ticker(symbol)
             current_price = ticker['last']
             
-            # Execute order
             side = 'buy' if action == 'buy' else 'sell'
             
-            order = await self.exchange_service.create_order(
-                exchange,
-                symbol,
-                'market',
-                side,
-                amount,
-                None,  # price (None for market orders)
-                market_type,
-                leverage
-            )
+            # Paper Trading Mode (Simulación)
+            if paper_trading:
+                logger.info(f"[PAPER TRADING] Simulating {action} {amount} {symbol} at {current_price}")
+                
+                # Simular la orden sin ejecutarla realmente
+                order = {
+                    'id': f'paper_{datetime.now(timezone.utc).timestamp()}',
+                    'status': 'filled',
+                    'symbol': symbol,
+                    'side': side,
+                    'price': current_price,
+                    'amount': amount,
+                    'filled': amount,
+                    'cost': current_price * amount,
+                    'fee': {
+                        'cost': current_price * amount * 0.001,
+                        'currency': 'USDT'
+                    }
+                }
+            else:
+                # Real Trading Mode
+                logger.info(f"[REAL TRADING] Executing {action} {amount} {symbol} at {current_price}")
+                
+                order = await self.exchange_service.create_order(
+                    exchange,
+                    symbol,
+                    'market',
+                    side,
+                    amount,
+                    None,  # price (None for market orders)
+                    market_type,
+                    leverage
+                )
             
             # Log trade
             trade_record = {
@@ -222,6 +245,7 @@ class AegisTrader:
                 "amount": amount,
                 "market_type": market_type,
                 "leverage": leverage,
+                "paper_trading": paper_trading,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "order_id": order.get('id'),
                 "status": order.get('status', 'open')
@@ -233,7 +257,8 @@ class AegisTrader:
             
             self.trade_log.append(trade_record)
             
-            logger.info(f"Trade executed: {action} {amount} {symbol} at {current_price}")
+            mode = "PAPER" if paper_trading else "REAL"
+            logger.info(f"[{mode}] Trade executed: {action} {amount} {symbol} at {current_price}")
             
             return trade_record
             
