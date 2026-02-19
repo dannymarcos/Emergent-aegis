@@ -43,7 +43,378 @@ class ClawdBotBrain:
             "strategy_performance": {}
         }
     
-    def _load_trading_strategies(self) -> Dict:
+    def _load_advanced_indicators(self) -> Dict:
+        """Cargar indicadores técnicos avanzados (de TA-Lib, Pandas-TA, etc.)"""
+        return {
+            "Ichimoku_Cloud": {
+                "name": "Ichimoku Cloud",
+                "purpose": "Sistema completo de trading japonés con soporte/resistencia dinámica",
+                "components": {
+                    "Tenkan-sen": "Media de 9 períodos - Línea de conversión",
+                    "Kijun-sen": "Media de 26 períodos - Línea base",
+                    "Senkou Span A": "Promedio Tenkan/Kijun proyectado 26 períodos adelante",
+                    "Senkou Span B": "Media de 52 períodos proyectada 26 adelante",
+                    "Chikou Span": "Precio actual proyectado 26 períodos atrás"
+                },
+                "signals": {
+                    "Precio sobre nube": "Tendencia alcista fuerte",
+                    "Precio bajo nube": "Tendencia bajista fuerte",
+                    "Precio en nube": "Consolidación - esperar",
+                    "TK cross alcista": "Tenkan cruza arriba de Kijun - COMPRA",
+                    "TK cross bajista": "Tenkan cruza abajo de Kijun - VENTA"
+                },
+                "best_for": ["Swing Trading", "Position Trading"],
+                "timeframes": ["4h", "1d"],
+                "explanation": "Ichimoku es un sistema completo que muestra soporte/resistencia, momentum y dirección de tendencia en un solo gráfico. La 'nube' actúa como zona de soporte/resistencia dinámica."
+            },
+            "ADX": {
+                "name": "Average Directional Index",
+                "purpose": "Medir fuerza de tendencia (no dirección)",
+                "signals": {
+                    "ADX < 20": "No hay tendencia - mercado lateral",
+                    "ADX 20-25": "Tendencia débil emergiendo",
+                    "ADX 25-50": "Tendencia fuerte",
+                    "ADX > 50": "Tendencia muy fuerte (posible agotamiento)",
+                    "+DI > -DI": "Tendencia alcista",
+                    "-DI > +DI": "Tendencia bajista"
+                },
+                "best_for": ["Trend Following", "Filtro de señales"],
+                "explanation": "ADX NO indica dirección, solo fuerza. Úsalo con otros indicadores para filtrar señales en mercados laterales."
+            },
+            "Parabolic_SAR": {
+                "name": "Parabolic Stop and Reverse",
+                "purpose": "Trailing stop loss dinámico y señales de reversión",
+                "signals": {
+                    "Puntos debajo del precio": "Tendencia alcista - mantener LONG",
+                    "Puntos arriba del precio": "Tendencia bajista - mantener SHORT",
+                    "SAR flip": "Reversión de tendencia - cambiar posición"
+                },
+                "best_for": ["Trend Following", "Trailing stops"],
+                "explanation": "SAR acelera conforme la tendencia avanza. Excelente para trailing stops pero da muchas señales falsas en laterales."
+            },
+            "VWAP": {
+                "name": "Volume Weighted Average Price",
+                "purpose": "Precio promedio ponderado por volumen - nivel institucional",
+                "signals": {
+                    "Precio > VWAP": "Compradores controlan - sesgo alcista",
+                    "Precio < VWAP": "Vendedores controlan - sesgo bajista",
+                    "Rebote en VWAP": "Zona de soporte/resistencia fuerte",
+                    "Volumen alto en VWAP": "Nivel de interés institucional"
+                },
+                "best_for": ["Day Trading", "Scalping", "Trading institucional"],
+                "timeframes": ["1m", "5m", "15m", "intradía"],
+                "explanation": "VWAP es usado por instituciones para medir calidad de ejecución. Rebotes en VWAP son señales potentes."
+            },
+            "OBV": {
+                "name": "On Balance Volume",
+                "purpose": "Acumulación/distribución institucional",
+                "signals": {
+                    "OBV sube + precio sube": "Confirmación alcista fuerte",
+                    "OBV baja + precio baja": "Confirmación bajista fuerte",
+                    "OBV sube + precio lateral": "Acumulación - probable ruptura alcista",
+                    "OBV baja + precio lateral": "Distribución - probable ruptura bajista",
+                    "Divergencia": "Precio nuevo high pero OBV no - reversión probable"
+                },
+                "best_for": ["Confirmación de tendencia", "Detectar acumulación"],
+                "explanation": "OBV rastrea flujo de dinero inteligente. Divergencias con precio son señales muy poderosas."
+            },
+            "Stochastic": {
+                "name": "Stochastic Oscillator",
+                "purpose": "Momentum y sobrecompra/sobreventa",
+                "signals": {
+                    "%K < 20": "Sobreventa - posible COMPRA",
+                    "%K > 80": "Sobrecompra - posible VENTA",
+                    "%K cruza %D alcista": "Señal de COMPRA",
+                    "%K cruza %D bajista": "Señal de VENTA",
+                    "Divergencia alcista": "Precio baja pero Stoch sube - COMPRA",
+                    "Divergencia bajista": "Precio sube pero Stoch baja - VENTA"
+                },
+                "best_for": ["Swing Trading", "Reversiones"],
+                "parameters": "14 períodos (estándar), 3,3 (suavizado)",
+                "explanation": "Stochastic compara precio de cierre con rango de precios. Excelente para timing de entradas en niveles extremos."
+            },
+            "Fibonacci": {
+                "name": "Fibonacci Retracements",
+                "purpose": "Niveles de soporte/resistencia basados en proporción áurea",
+                "levels": {
+                    "23.6%": "Retroceso menor - tendencia muy fuerte",
+                    "38.2%": "Retroceso moderado - nivel común",
+                    "50.0%": "Mitad del movimiento - psicológico",
+                    "61.8%": "Nivel dorado - soporte/resistencia fuerte",
+                    "78.6%": "Retroceso profundo - última defensa de tendencia"
+                },
+                "signals": {
+                    "Rebote en 38.2% o 61.8%": "Continuación de tendencia probable",
+                    "Ruptura de 78.6%": "Tendencia rota - posible reversión",
+                    "Confluencia con EMA": "Nivel MUY fuerte"
+                },
+                "best_for": ["Swing Trading", "Identificar niveles de entrada"],
+                "explanation": "Fibonacci se auto-cumple porque muchos traders lo usan. Niveles 38.2% y 61.8% son los más respetados."
+            },
+            "ATR": {
+                "name": "Average True Range",
+                "purpose": "Medir volatilidad para ajustar stops y objetivos",
+                "uses": {
+                    "Stop Loss": "1.5x - 2x ATR desde entrada",
+                    "Take Profit": "2x - 3x ATR para ratio 2:1",
+                    "Position Sizing": "Menor ATR = posición mayor, Mayor ATR = posición menor",
+                    "Filtro de breakout": "Breakout con ATR alto = más confiable"
+                },
+                "signals": {
+                    "ATR creciente": "Volatilidad aumenta - tendencia fuerte o pánico",
+                    "ATR decreciente": "Volatilidad baja - consolidación",
+                    "ATR muy bajo": "Compresión - explosión próxima"
+                },
+                "best_for": ["Gestión de riesgo", "Ajuste dinámico de stops"],
+                "explanation": "ATR no da señales de compra/venta directas. Úsalo para dimensionar riesgo correctamente."
+            },
+            "CCI": {
+                "name": "Commodity Channel Index",
+                "purpose": "Detectar sobrecompra/sobreventa y ciclos de mercado",
+                "signals": {
+                    "CCI > +100": "Sobrecompra - posible corrección",
+                    "CCI < -100": "Sobreventa - posible rebote",
+                    "CCI cruza 0 alcista": "Momentum positivo",
+                    "CCI cruza 0 bajista": "Momentum negativo",
+                    "Divergencia": "Señal de reversión potente"
+                },
+                "best_for": ["Trading de ciclos", "Commodities", "Crypto"],
+                "explanation": "CCI mide desviación del precio respecto a su media. Originalmente para commodities pero funciona en todos los mercados."
+            },
+            "Williams_R": {
+                "name": "Williams %R",
+                "purpose": "Momentum y timing de reversiones",
+                "signals": {
+                    "%R > -20": "Sobrecompra extrema",
+                    "%R < -80": "Sobreventa extrema",
+                    "Salida de zona -80": "Posible inicio de rally",
+                    "Entrada a zona -20": "Posible inicio de corrección"
+                },
+                "best_for": ["Timing de entradas", "Scalping"],
+                "explanation": "Similar a Stochastic pero más sensible. Útil para timing preciso pero genera más señales falsas."
+            }
+        }
+    
+    def _load_market_conditions(self) -> Dict:
+        """Cargar análisis de condiciones de mercado"""
+        return {
+            "trending_market": {
+                "characteristics": [
+                    "Precio hace HH y HL (alcista) o LH y LL (bajista)",
+                    "ADX > 25",
+                    "Precio alejado de medias móviles",
+                    "Momentum fuerte (RSI sostenido >50 o <50)"
+                ],
+                "best_strategies": ["Trend Following", "Momentum", "Breakout"],
+                "indicators_to_use": ["EMA", "MACD", "ADX", "Parabolic SAR"],
+                "avoid": ["Mean Reversion", "Oscillator overbought/oversold"],
+                "explanation": "En tendencia fuerte, las señales de sobreventa/sobrecompra NO funcionan. Sigue la tendencia hasta que ADX baje o aparezca divergencia."
+            },
+            "ranging_market": {
+                "characteristics": [
+                    "Precio oscila entre soporte y resistencia",
+                    "ADX < 20",
+                    "Medias móviles planas o entrelazadas",
+                    "Múltiples rechazos en niveles"
+                ],
+                "best_strategies": ["Mean Reversion", "Range Trading", "Scalping"],
+                "indicators_to_use": ["RSI", "Stochastic", "Bollinger Bands", "Support/Resistance"],
+                "avoid": ["Trend Following", "Breakout prematuro"],
+                "explanation": "En mercados laterales, compra soporte y vende resistencia. Espera confirmación de breakout antes de seguir tendencia."
+            },
+            "volatile_market": {
+                "characteristics": [
+                    "ATR creciente rápido",
+                    "Velas grandes con mechas",
+                    "Gaps frecuentes",
+                    "Noticias o eventos"
+                ],
+                "best_strategies": ["Breakout", "Momentum extremo", "News trading"],
+                "indicators_to_use": ["ATR", "Bollinger Bands expansion", "Volume"],
+                "risk_management": [
+                    "Reducir tamaño de posición 50%",
+                    "Ampliar stops (2x ATR)",
+                    "Tomar ganancias más rápido",
+                    "Evitar if inexperienced"
+                ],
+                "explanation": "Alta volatilidad = mayor riesgo. Stops muy ajustados se barrerán. Respeta el ATR."
+            },
+            "low_volatility": {
+                "characteristics": [
+                    "ATR decreciendo",
+                    "Velas pequeñas",
+                    "Bollinger Bands comprimiéndose",
+                    "Volumen bajo"
+                ],
+                "best_strategies": ["Esperar", "Prepararse para breakout", "Scalping micro"],
+                "warning": "Compresión de volatilidad SIEMPRE precede expansión",
+                "setup": "Posicionarse ANTES del breakout cuando Bollinger Bands están más estrechas",
+                "explanation": "Baja volatilidad es temporal. Prepárate para explosión en cualquier dirección."
+            },
+            "bull_market": {
+                "characteristics": [
+                    "Tendencia alcista de largo plazo",
+                    "Higher highs, higher lows en timeframes altos",
+                    "Correcciones compradas rápidamente",
+                    "Volumen aumenta en subidas"
+                ],
+                "best_strategies": ["Buy the dip", "Trend Following alcista", "Holding"],
+                "psychology": "Optimismo general",
+                "tip": "Compra correcciones al 38.2% o 50% Fibonacci, no vendas en sobrecompra",
+                "explanation": "En bull market, 'sobrecomprado puede estarlo más'. No pelear la tendencia."
+            },
+            "bear_market": {
+                "characteristics": [
+                    "Tendencia bajista de largo plazo",
+                    "Lower highs, lower lows",
+                    "Rallies vendidos rápidamente",
+                    "Volumen aumenta en caídas"
+                ],
+                "best_strategies": ["Short selling", "Cash", "Sell rallies"],
+                "psychology": "Pesimismo y miedo",
+                "tip": "Vende rallies al 38.2% o 50% Fibonacci, no compres en sobreventa",
+                "explanation": "En bear market, 'sobrevendido puede venderse más'. Espera capitulación final."
+            }
+        }
+    
+    def _load_candlestick_patterns(self) -> Dict:
+        """Cargar patrones de velas japonesas"""
+        return {
+            "Doji": {
+                "appearance": "Cuerpo muy pequeño, mechas largas",
+                "meaning": "Indecisión - compradores y vendedores equilibrados",
+                "context": "En tendencia: posible reversión. En lateral: continuación",
+                "reliability": "Media - necesita confirmación",
+                "action": "Esperar vela siguiente para confirmar"
+            },
+            "Hammer": {
+                "appearance": "Cuerpo pequeño arriba, mecha inferior larga (2x cuerpo)",
+                "meaning": "Rechazo de precios bajos - presión compradora",
+                "context": "En tendencia bajista: reversión alcista",
+                "reliability": "Alta si aparece en soporte",
+                "action": "COMPRA si siguiente vela cierra arriba del hammer"
+            },
+            "Shooting_Star": {
+                "appearance": "Cuerpo pequeño abajo, mecha superior larga",
+                "meaning": "Rechazo de precios altos - presión vendedora",
+                "context": "En tendencia alcista: reversión bajista",
+                "reliability": "Alta si aparece en resistencia",
+                "action": "VENTA si siguiente vela cierra abajo de shooting star"
+            },
+            "Engulfing_Alcista": {
+                "appearance": "Vela verde grande que envuelve completamente vela roja anterior",
+                "meaning": "Cambio de poder a compradores",
+                "context": "En tendencia bajista o soporte",
+                "reliability": "Muy alta",
+                "action": "COMPRA fuerte - uno de los patrones más confiables"
+            },
+            "Engulfing_Bajista": {
+                "appearance": "Vela roja grande que envuelve completamente vela verde anterior",
+                "meaning": "Cambio de poder a vendedores",
+                "context": "En tendencia alcista o resistencia",
+                "reliability": "Muy alta",
+                "action": "VENTA fuerte"
+            },
+            "Morning_Star": {
+                "appearance": "3 velas: roja grande, doji/pequeña, verde grande",
+                "meaning": "Reversión alcista mayor",
+                "context": "Al final de tendencia bajista",
+                "reliability": "Muy alta - patrón de reversión premium",
+                "action": "COMPRA agresiva con stop bajo el mínimo"
+            },
+            "Evening_Star": {
+                "appearance": "3 velas: verde grande, doji/pequeña, roja grande",
+                "meaning": "Reversión bajista mayor",
+                "context": "Al final de tendencia alcista",
+                "reliability": "Muy alta",
+                "action": "VENTA agresiva con stop sobre el máximo"
+            },
+            "Three_White_Soldiers": {
+                "appearance": "3 velas verdes consecutivas con cierres ascendentes",
+                "meaning": "Presión compradora fuerte y sostenida",
+                "context": "Inicio o continuación de tendencia alcista",
+                "reliability": "Alta",
+                "action": "COMPRA - momentum alcista establecido"
+            },
+            "Three_Black_Crows": {
+                "appearance": "3 velas rojas consecutivas con cierres descendentes",
+                "meaning": "Presión vendedora fuerte y sostenida",
+                "context": "Inicio o continuación de tendencia bajista",
+                "reliability": "Alta",
+                "action": "VENTA - momentum bajista establecido"
+            }
+        }
+    
+    def _load_institutional_strategies(self) -> Dict:
+        """Cargar estrategias institucionales y cuantitativas"""
+        return {
+            "momentum_strategy": {
+                "name": "Momentum Trading",
+                "origin": "Jegadeesh and Titman (1993)",
+                "concept": "Activos con buen desempeño reciente tienden a continuar",
+                "implementation": "Comprar ganadores de 3-12 meses, vender perdedores",
+                "timeframe": "Medio plazo (semanas a meses)",
+                "win_rate": "55-65%",
+                "edge": "Behavioral finance - herding, underreaction",
+                "risk": "Reversión súbita en cambios de régimen",
+                "indicator_combo": "ROC + RSI + Volume"
+            },
+            "mean_reversion": {
+                "name": "Mean Reversion",
+                "origin": "Estadística básica",
+                "concept": "Precios tienden a revertir a su media",
+                "implementation": "Comprar sobreventa extrema, vender sobrecompra extrema",
+                "timeframe": "Corto plazo (horas a días)",
+                "win_rate": "60-70%",
+                "edge": "Overreaction, profit taking",
+                "risk": "No funciona en tendencias fuertes",
+                "indicator_combo": "Bollinger Bands + RSI + Stochastic"
+            },
+            "pairs_trading": {
+                "name": "Statistical Arbitrage (Pairs Trading)",
+                "origin": "Morgan Stanley 1980s",
+                "concept": "Explotar desviaciones de relación histórica entre activos correlacionados",
+                "implementation": "Long underperformer, Short outperformer",
+                "timeframe": "Corto-medio plazo",
+                "win_rate": "65-75%",
+                "edge": "Market neutral, baja correlación con mercado",
+                "risk": "Correlación puede romperse permanentemente",
+                "example": "BTC/ETH, Gold/Silver"
+            },
+            "breakout_volatility": {
+                "name": "Volatility Breakout",
+                "origin": "Turtle Traders",
+                "concept": "Entrar en breakout de rango con volatilidad comprimida",
+                "implementation": "Comprar breakout de máximo 20-días con ATR bajo",
+                "timeframe": "Medio plazo",
+                "win_rate": "40-50%",
+                "edge": "Captura tendencias mayores con R:R alto",
+                "risk": "Muchas señales falsas",
+                "indicator_combo": "Donchian Channels + ATR + Volume"
+            },
+            "market_microstructure": {
+                "name": "Order Flow / Market Microstructure",
+                "origin": "HFT firms",
+                "concept": "Explotar desequilibrios de oferta/demanda a corto plazo",
+                "implementation": "Analizar order book, detectar grandes órdenes institucionales",
+                "timeframe": "Ultra corto (segundos a minutos)",
+                "win_rate": "52-58%",
+                "edge": "Velocidad, información de flujo",
+                "risk": "Requiere latencia ultra baja",
+                "indicators": "VWAP, Order book imbalance, Tape reading"
+            },
+            "carry_trade": {
+                "name": "Carry Trade",
+                "origin": "Macro hedge funds",
+                "concept": "Ganar diferencial de tasa de interés/funding",
+                "implementation": "Long high yield, Short low yield",
+                "timeframe": "Largo plazo (meses a años)",
+                "win_rate": "60-70%",
+                "edge": "Earn while waiting",
+                "risk": "Unwinding violento en crisis",
+                "crypto_version": "Staking yields, DeFi yields"
+            }
+        }
         """Cargar estrategias de trading"""
         return {
             "scalping": {
