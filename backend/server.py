@@ -895,6 +895,67 @@ async def get_aegis_stats(
         logger.error(f"Error fetching Aegis stats: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
+@api_router.post("/aegis/train")
+async def train_aegis_model(
+    exchange_id: str,
+    symbol: str = "BTC/USDT",
+    timeframes: Optional[List[str]] = None,
+    algorithm: str = "PPO",
+    user: dict = Depends(get_current_user)
+):
+    """
+    Entrenar modelo Aegis con datos históricos
+    
+    Args:
+        exchange_id: Exchange a usar
+        symbol: Par de trading
+        timeframes: Lista de timeframes (default: 1m, 5m, 15m, 30m, 1h, 2h, 4h)
+        algorithm: Algoritmo RL (PPO, A2C, DQN)
+    """
+    # Solo admin puede entrenar modelos
+    if user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Only admins can train models")
+    
+    # Get exchange credentials
+    key_doc = await db.exchange_api_keys.find_one({
+        "user_id": user["user_id"],
+        "exchange_id": exchange_id
+    }, {"_id": 0})
+    
+    if not key_doc:
+        raise HTTPException(status_code=404, detail="Exchange not connected")
+    
+    try:
+        # Initialize exchange
+        exchange = await exchange_service.initialize_exchange(
+            exchange_id,
+            key_doc["api_key"],
+            decrypt_data(key_doc["api_secret_encrypted"]),
+            decrypt_data(key_doc["api_passphrase_encrypted"]) if key_doc.get("api_passphrase_encrypted") else None,
+            key_doc.get("testnet", False)
+        )
+        
+        # Get trainer
+        trainer = get_aegis_trainer()
+        
+        # Train
+        if timeframes is None:
+            timeframes = ['1m', '5m', '15m', '30m', '1h', '2h', '4h']
+        
+        results = await trainer.train_multiple_timeframes(
+            exchange, exchange_id, symbol, timeframes, algorithm
+        )
+        
+        return {
+            "status": "success",
+            "message": f"Training completed for {len(results)} timeframes",
+            "results": results
+        }
+        
+    except Exception as e:
+        logger.error(f"Error training model: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 # ==================== CLAWDBOT ENDPOINTS ====================
 
 @api_router.post("/clawdbot/chat")
