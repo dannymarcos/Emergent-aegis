@@ -93,6 +93,8 @@ class BotCreate(BaseModel):
     symbol: str
     leverage: Optional[int] = 1
     strategy_params: Optional[Dict[str, Any]] = {}
+    paper_trading: bool = True  # Default to paper trading (modo ficticio)
+    trade_amount: float = 0.001  # Cantidad a operar por ciclo
 
 class BotUpdate(BaseModel):
     name: Optional[str] = None
