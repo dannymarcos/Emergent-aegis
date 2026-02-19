@@ -23,16 +23,40 @@ class AegisTrader:
         self.exchange_service = exchange_service
         self.model_path = model_path or os.path.join(os.path.dirname(__file__), "Aegis-IA0003.keras")
         self.model = None
+        self.sb3_model = None  # Para modelos de Stable-Baselines3
         self.is_running = False
         self.trade_log = []
         
-        # Load model if available
+        # Try to load Keras model (fallback)
         try:
             import tensorflow as tf
-            self.model = tf.keras.models.load_model(self.model_path)
-            logger.info(f"Aegis model loaded successfully from {self.model_path}")
+            if os.path.exists(self.model_path):
+                self.model = tf.keras.models.load_model(self.model_path)
+                logger.info(f"Aegis Keras model loaded successfully from {self.model_path}")
         except Exception as e:
-            logger.warning(f"Could not load Aegis model: {e}. Bot will run in rule-based mode.")
+            logger.warning(f"Could not load Aegis Keras model: {e}. Will use SB3 models or rule-based mode.")
+    
+    def load_sb3_model(self, exchange_id: str, symbol: str, timeframe: str, algorithm: str = 'PPO'):
+        """
+        Cargar modelo entrenado de Stable-Baselines3
+        
+        Args:
+            exchange_id: ID del exchange
+            symbol: Par de trading
+            timeframe: Timeframe
+            algorithm: Algoritmo usado (PPO, A2C, DQN)
+        """
+        try:
+            from bots.aegis_trainer import AegisTrainer
+            trainer = AegisTrainer(self.exchange_service)
+            self.sb3_model = trainer.load_model(exchange_id, symbol, timeframe, algorithm)
+            if self.sb3_model:
+                logger.info(f"SB3 model loaded: {exchange_id}_{symbol}_{timeframe}_{algorithm}")
+                return True
+            return False
+        except Exception as e:
+            logger.error(f"Error loading SB3 model: {e}")
+            return False
     
     def prepare_features(self, ohlcv_data: List) -> np.ndarray:
         """
