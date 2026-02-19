@@ -168,7 +168,8 @@ class AegisTrader:
         market_type: str = 'spot',
         leverage: int = 1,
         user_id: str = None,
-        bot_id: str = None
+        bot_id: str = None,
+        paper_trading: bool = False
     ) -> Optional[Dict]:
         """
         Ejecutar una operación de trading
