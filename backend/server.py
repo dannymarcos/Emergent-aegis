@@ -795,8 +795,9 @@ async def reject_user(user_id: str, admin: dict = Depends(verify_admin)):
 
 # ==================== AEGIS BOT ENDPOINTS ====================
 
-# Initialize Aegis Trader (lazy loading)
+# Initialize Aegis Trader and Trainer (lazy loading)
 aegis_trader = None
+aegis_trainer = None
 
 def get_aegis_trader():
     global aegis_trader
@@ -804,6 +805,13 @@ def get_aegis_trader():
         from bots.aegis_trader import AegisTrader
         aegis_trader = AegisTrader(db, exchange_service)
     return aegis_trader
+
+def get_aegis_trainer():
+    global aegis_trainer
+    if aegis_trainer is None:
+        from bots.aegis_trainer import AegisTrainer
+        aegis_trainer = AegisTrainer(exchange_service)
+    return aegis_trainer
 
 @api_router.post("/aegis/run-cycle")
 async def run_aegis_cycle(
