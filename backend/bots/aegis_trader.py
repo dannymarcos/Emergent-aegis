@@ -311,7 +311,7 @@ class AegisTrader:
             if confidence > 0.6 and action != 'hold':
                 trade_result = await self.execute_trade(
                     exchange, symbol, action, amount, 
-                    market_type, leverage, user_id, bot_id
+                    market_type, leverage, user_id, bot_id, paper_trading
                 )
             
             return {
