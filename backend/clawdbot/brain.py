@@ -726,7 +726,115 @@ class ClawdBotBrain:
         """Respuesta inteligente general"""
         return f"📚 Entiendo que quieres saber sobre: **{message}**\n\nPermíteme ayudarte:\n\n• Si buscas información sobre estrategias, pregúntame sobre 'estrategias de trading'\n• Para indicadores técnicos, pregunta sobre 'RSI', 'MACD' o 'indicadores'\n• Si necesitas ayuda con gestión de riesgo, pregunta sobre 'riesgo' o 'stop loss'\n• Para configurar bots, pregunta 'cómo configurar bot'\n• Para análisis de mercado, pregunta 'condiciones de mercado'\n\nEstoy aquí para darte análisis profundo con ejemplos prácticos. 🚀"
     
-    async def get_conversation_history(self, user_id: str, limit: int = 50) -> List[Dict]:
+    async def analyze_market_and_recommend(
+        self,
+        ohlcv_data: List,
+        symbol: str,
+        timeframe: str,
+        user_id: str
+    ) -> str:
+        """
+        Analizar mercado en tiempo real y dar recomendación con razonamiento profundo
+        """
+        try:
+            from clawdbot.analyzer import MarketAnalyzer
+            
+            analyzer = MarketAnalyzer(self.db)
+            analysis = await analyzer.analyze_market_realtime(ohlcv_data, symbol, timeframe)
+            
+            if 'error' in analysis:
+                return f"Error en análisis: {analysis['error']}"
+            
+            # Generar respuesta con razonamiento profundo
+            response = f"📊 **ANÁLISIS PROFUNDO DE {symbol} ({timeframe})**\n\n"
+            
+            # Condición de mercado
+            market_cond = analysis['market_condition']
+            response += f"🌍 **Condición de Mercado**: {market_cond}\n"
+            
+            if market_cond in self.knowledge_base['market_conditions']:
+                cond_info = self.knowledge_base['market_conditions'][market_cond]
+                response += f"• {cond_info.get('explanation', '')}\n\n"
+            
+            # Tendencia
+            trend = analysis['trend']
+            response += f"📈 **Tendencia**: {trend['direction']} (Fuerza: {trend['strength']})\n"
+            response += f"• Precio vs EMA20: {'Arriba ✅' if trend['above_ema20'] else 'Abajo ❌'}\n"
+            response += f"• Precio vs EMA50: {'Arriba ✅' if trend['above_ema50'] else 'Abajo ❌'}\n"
+            response += f"• Precio vs EMA200: {'Arriba ✅' if trend['above_ema200'] else 'Abajo ❌'}\n\n"
+            
+            # Momentum
+            momentum = analysis['momentum']
+            response += f"⚡ **Momentum**: {momentum['overall']}\n"
+            response += f"• RSI: {momentum['rsi']:.1f} ({momentum['rsi_signal']})\n"
+            response += f"• MACD: {momentum['macd_signal']}\n"
+            response += f"• Stochastic: {momentum['stoch_signal']}\n\n"
+            
+            # Volatilidad
+            volatility = analysis['volatility']
+            response += f"📊 **Volatilidad**: {volatility['level']}\n"
+            response += f"• ATR: {volatility['atr_percentage']:.2f}% del precio\n"
+            response += f"• Bollinger Width: {volatility['bb_width']:.4f}\n\n"
+            
+            # Volumen
+            volume = analysis['volume']
+            response += f"📦 **Volumen**: {volume['signal']} (Ratio: {volume['ratio']:.2f}x)\n\n"
+            
+            # Patrones de velas
+            patterns = analysis.get('candlestick_patterns', [])
+            if patterns:
+                response += f"🕯️ **Patrones Detectados**: {', '.join(patterns)}\n"
+                for pattern in patterns:
+                    if pattern in self.knowledge_base['candlestick_patterns']:
+                        pattern_info = self.knowledge_base['candlestick_patterns'][pattern]
+                        response += f"• {pattern}: {pattern_info['meaning']}\n"
+                response += "\n"
+            
+            # Señal final
+            signal = analysis['signal']
+            response += f"🎯 **RECOMENDACIÓN**: {signal['action']}\n"
+            response += f"📊 **Confianza**: {signal['confidence']*100:.0f}%\n"
+            response += f"📝 **Score**: {signal['score']:.1f}\n\n"
+            
+            response += f"💡 **Razonamiento**:\n"
+            for reason in signal['reasoning']:
+                response += f"  • {reason}\n"
+            
+            # Estrategia recomendada
+            response += f"\n📚 **Estrategia Recomendada**:\n"
+            if market_cond in self.knowledge_base['market_conditions']:
+                cond = self.knowledge_base['market_conditions'][market_cond]
+                best_strategies = cond.get('best_strategies', [])
+                response += f"• Para esta condición: {', '.join(best_strategies)}\n"
+                response += f"• Indicadores clave: {', '.join(cond.get('indicators_to_use', []))}\n"
+                if 'avoid' in cond:
+                    response += f"• Evitar: {', '.join(cond['avoid'])}\n"
+            
+            # Gestión de riesgo
+            response += f"\n🛡️ **Gestión de Riesgo**:\n"
+            atr = analysis['indicators']['atr']
+            price = analysis['indicators']['current_price']
+            stop_loss = price - (atr * 2)
+            take_profit = price + (atr * 3)
+            
+            if signal['action'] in ['BUY', 'STRONG_BUY']:
+                response += f"• Stop Loss sugerido: ${stop_loss:.2f} (2x ATR)\n"
+                response += f"• Take Profit sugerido: ${take_profit:.2f} (3x ATR)\n"
+                response += f"• Risk/Reward ratio: 1:1.5\n"
+            
+            if volatility['level'] == 'high':
+                response += f"• ⚠️ ALTA VOLATILIDAD: Reducir tamaño de posición 50%\n"
+            
+            response += f"\n⏰ **Análisis realizado**: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC"
+            
+            # Guardar análisis para aprendizaje
+            self.learning_stats['total_analyses'] += 1
+            
+            return response
+            
+        except Exception as e:
+            logger.error(f"Error in market analysis: {e}")
+            return f"Error realizando análisis: {str(e)}"
         """Get conversation history for a user"""
         try:
             history = await self.db.clawdbot_conversations.find(
