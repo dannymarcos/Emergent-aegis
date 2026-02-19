@@ -793,6 +793,89 @@ async def reject_user(user_id: str, admin: dict = Depends(verify_admin)):
         raise HTTPException(status_code=404, detail="User not found")
     return {"message": "User rejected"}
 
+# ==================== AEGIS BOT ENDPOINTS ====================
+
+# Initialize Aegis Trader
+from bots.aegis_trader import AegisTrader
+aegis_trader = AegisTrader(db, exchange_service)
+
+@api_router.post("/aegis/run-cycle")
+async def run_aegis_cycle(
+    bot_id: str,
+    exchange_id: str,
+    symbol: str,
+    amount: float,
+    timeframe: str = "5m",
+    market_type: str = "spot",
+    leverage: int = 1,
+    user: dict = Depends(get_current_user)
+):
+    """Ejecutar un ciclo de trading con Aegis Bot"""
+    # Get exchange credentials
+    key_doc = await db.exchange_api_keys.find_one({
+        "user_id": user["user_id"],
+        "exchange_id": exchange_id
+    }, {"_id": 0})
+    
+    if not key_doc:
+        raise HTTPException(status_code=404, detail="Exchange not connected")
+    
+    try:
+        # Initialize exchange
+        exchange = await exchange_service.initialize_exchange(
+            exchange_id,
+            key_doc["api_key"],
+            decrypt_data(key_doc["api_secret_encrypted"]),
+            decrypt_data(key_doc["api_passphrase_encrypted"]) if key_doc.get("api_passphrase_encrypted") else None,
+            key_doc.get("testnet", False)
+        )
+        
+        # Run trading cycle
+        result = await aegis_trader.run_trading_cycle(
+            exchange, symbol, amount, timeframe,
+            market_type, leverage, user["user_id"], bot_id
+        )
+        
+        return result
+        
+    except Exception as e:
+        logger.error(f"Error in Aegis trading cycle: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/aegis/trades")
+async def get_aegis_trades(
+    bot_id: Optional[str] = None,
+    limit: int = 100,
+    user: dict = Depends(get_current_user)
+):
+    """Obtener historial de trades del bot Aegis"""
+    try:
+        trades = await aegis_trader.get_trade_history(
+            user_id=user["user_id"],
+            bot_id=bot_id,
+            limit=limit
+        )
+        return {"trades": trades}
+    except Exception as e:
+        logger.error(f"Error fetching Aegis trades: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/aegis/stats")
+async def get_aegis_stats(
+    bot_id: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """Obtener estadísticas del bot Aegis"""
+    try:
+        stats = await aegis_trader.get_bot_statistics(
+            user_id=user["user_id"],
+            bot_id=bot_id
+        )
+        return stats
+    except Exception as e:
+        logger.error(f"Error fetching Aegis stats: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 # ==================== CLAWDBOT ENDPOINTS ====================
 
 @api_router.post("/clawdbot/chat")
