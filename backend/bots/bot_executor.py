@@ -13,6 +13,14 @@ class BotExecutor:
         """Load available bot templates"""
         return [
             {
+                "id": "aegis_ia",
+                "name": "Aegis IA Bot",
+                "description": "Neural Network powered trading bot with deep learning",
+                "type": "both",
+                "risk_level": "medium",
+                "features": ["AI-powered", "Multi-timeframe", "Adaptive learning"]
+            },
+            {
                 "id": "grid_trading",
                 "name": "Grid Trading Bot",
                 "description": "Automated grid trading strategy",
