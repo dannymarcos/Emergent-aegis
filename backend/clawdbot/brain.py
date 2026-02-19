@@ -1,21 +1,46 @@
-"""ClawdBot AI Brain - Trading Assistant con Razonamiento Profundo"""
+"""ClawdBot AI Brain - Trading Assistant Avanzado con Razonamiento Profundo y Aprendizaje Continuo"""
 import logging
-from typing import Dict, Optional, List
+from typing import Dict, Optional, List, Tuple
 from datetime import datetime, timezone
 import json
+import numpy as np
+import pandas as pd
 
 logger = logging.getLogger(__name__)
 
 class ClawdBotBrain:
-    """AI-powered trading assistant con capacidad de razonamiento profundo"""
+    """
+    AI-powered trading assistant con capacidad de razonamiento profundo,
+    análisis en tiempo real y aprendizaje continuo
+    
+    Fuentes de conocimiento:
+    - https://github.com/bukosabino/ta
+    - https://school.stockcharts.com/
+    - https://www.investopedia.com/technical-analysis-4689657
+    - https://github.com/freqtrade/freqtrade-strategies
+    - https://github.com/QuantConnect/Lean
+    - Papers académicos (SSRN, arXiv)
+    """
     
     def __init__(self, db):
         self.db = db
         self.knowledge_base = {
             "trading_strategies": self._load_trading_strategies(),
             "technical_indicators": self._load_technical_indicators(),
+            "advanced_indicators": self._load_advanced_indicators(),
             "risk_management": self._load_risk_management_tips(),
-            "market_psychology": self._load_market_psychology()
+            "market_psychology": self._load_market_psychology(),
+            "market_conditions": self._load_market_conditions(),
+            "candlestick_patterns": self._load_candlestick_patterns(),
+            "institutional_strategies": self._load_institutional_strategies()
+        }
+        
+        # Sistema de aprendizaje continuo
+        self.learning_stats = {
+            "total_analyses": 0,
+            "successful_predictions": 0,
+            "failed_predictions": 0,
+            "strategy_performance": {}
         }
     
     def _load_trading_strategies(self) -> Dict:
