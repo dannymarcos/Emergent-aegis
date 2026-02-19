@@ -43,6 +43,43 @@ class ClawdBotBrain:
             "strategy_performance": {}
         }
     
+    def _load_trading_strategies(self) -> Dict:
+        """Cargar estrategias de trading"""
+        return {
+            "scalping": {
+                "description": "Estrategia de operaciones rápidas (1-5 minutos)",
+                "best_timeframes": ["1m", "5m"],
+                "risk_level": "Alto",
+                "profit_target": "0.5-2%",
+                "indicators": ["RSI", "MACD", "Bollinger Bands"],
+                "explanation": "El scalping busca aprovechar pequeños movimientos de precio. Requiere alta concentración y ejecución rápida."
+            },
+            "day_trading": {
+                "description": "Operaciones que se abren y cierran en el mismo día",
+                "best_timeframes": ["15m", "30m", "1h"],
+                "risk_level": "Medio-Alto",
+                "profit_target": "2-5%",
+                "indicators": ["EMA", "RSI", "Volume"],
+                "explanation": "Day trading requiere análisis técnico sólido y disciplina. No se mantienen posiciones overnight para evitar riesgo de gaps."
+            },
+            "swing_trading": {
+                "description": "Operaciones de varios días a semanas",
+                "best_timeframes": ["4h", "1d"],
+                "risk_level": "Medio",
+                "profit_target": "5-20%",
+                "indicators": ["SMA 50/200", "MACD", "Fibonacci"],
+                "explanation": "Swing trading captura 'swings' o cambios en la tendencia. Requiere paciencia y análisis de tendencias mayores."
+            },
+            "position_trading": {
+                "description": "Inversión a largo plazo (meses a años)",
+                "best_timeframes": ["1d", "1w"],
+                "risk_level": "Bajo-Medio",
+                "profit_target": "20-100%+",
+                "indicators": ["SMA 200", "Fundamentales", "Sentimiento"],
+                "explanation": "Position trading se basa en análisis fundamental y técnico de largo plazo. Menos estrés, mayor capital requerido."
+            }
+        }
+    
     def _load_advanced_indicators(self) -> Dict:
         """Cargar indicadores técnicos avanzados (de TA-Lib, Pandas-TA, etc.)"""
         return {
