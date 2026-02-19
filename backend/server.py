@@ -825,9 +825,19 @@ async def run_aegis_cycle(
     timeframe: str = "5m",
     market_type: str = "spot",
     leverage: int = 1,
+    paper_trading: bool = True,
     user: dict = Depends(get_current_user)
 ):
     """Ejecutar un ciclo de trading con Aegis Bot"""
+    # Get bot config
+    bot = await db.bots.find_one({"bot_id": bot_id, "user_id": user["user_id"]}, {"_id": 0})
+    if not bot:
+        raise HTTPException(status_code=404, detail="Bot not found")
+    
+    # Use bot's paper_trading setting if not specified
+    paper_trading = bot.get("paper_trading", paper_trading)
+    amount = bot.get("trade_amount", amount)
+    
     # Get exchange credentials
     key_doc = await db.exchange_api_keys.find_one({
         "user_id": user["user_id"],
@@ -853,8 +863,12 @@ async def run_aegis_cycle(
         # Run trading cycle
         result = await trader.run_trading_cycle(
             exchange, symbol, amount, timeframe,
-            market_type, leverage, user["user_id"], bot_id
+            market_type, leverage, user["user_id"], bot_id, paper_trading
         )
+        
+        # Add paper_trading info to result
+        result['paper_trading'] = paper_trading
+        result['mode'] = 'PAPER TRADING (Dinero Ficticio)' if paper_trading else 'REAL TRADING (Dinero Real)'
         
         return result
         
