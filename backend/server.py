@@ -795,9 +795,15 @@ async def reject_user(user_id: str, admin: dict = Depends(verify_admin)):
 
 # ==================== AEGIS BOT ENDPOINTS ====================
 
-# Initialize Aegis Trader
-from bots.aegis_trader import AegisTrader
-aegis_trader = AegisTrader(db, exchange_service)
+# Initialize Aegis Trader (lazy loading)
+aegis_trader = None
+
+def get_aegis_trader():
+    global aegis_trader
+    if aegis_trader is None:
+        from bots.aegis_trader import AegisTrader
+        aegis_trader = AegisTrader(db, exchange_service)
+    return aegis_trader
 
 @api_router.post("/aegis/run-cycle")
 async def run_aegis_cycle(
@@ -830,8 +836,11 @@ async def run_aegis_cycle(
             key_doc.get("testnet", False)
         )
         
+        # Get Aegis trader instance
+        trader = get_aegis_trader()
+        
         # Run trading cycle
-        result = await aegis_trader.run_trading_cycle(
+        result = await trader.run_trading_cycle(
             exchange, symbol, amount, timeframe,
             market_type, leverage, user["user_id"], bot_id
         )
@@ -850,7 +859,8 @@ async def get_aegis_trades(
 ):
     """Obtener historial de trades del bot Aegis"""
     try:
-        trades = await aegis_trader.get_trade_history(
+        trader = get_aegis_trader()
+        trades = await trader.get_trade_history(
             user_id=user["user_id"],
             bot_id=bot_id,
             limit=limit
@@ -867,7 +877,8 @@ async def get_aegis_stats(
 ):
     """Obtener estadísticas del bot Aegis"""
     try:
-        stats = await aegis_trader.get_bot_statistics(
+        trader = get_aegis_trader()
+        stats = await trader.get_bot_statistics(
             user_id=user["user_id"],
             bot_id=bot_id
         )
