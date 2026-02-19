@@ -117,35 +117,46 @@ class AegisTrader:
         Returns:
             Tuple (action, confidence) donde action es 'buy', 'sell', o 'hold'
         """
-        if self.model is None:
-            # Fallback a estrategia simple basada en RSI
-            rsi = features[0, 3] if len(features[0]) > 3 else 50
-            if rsi < 30:
-                return 'buy', 0.7
-            elif rsi > 70:
-                return 'sell', 0.7
-            else:
-                return 'hold', 0.5
+        # Priority 1: Use SB3 model if available
+        if self.sb3_model is not None:
+            try:
+                from bots.aegis_trainer import AegisTrainer
+                trainer = AegisTrainer(self.exchange_service)
+                action_idx, confidence = trainer.predict_action(self.sb3_model, features)
+                actions = ['hold', 'buy', 'sell']
+                return actions[action_idx], confidence
+            except Exception as e:
+                logger.error(f"Error in SB3 prediction: {e}")
         
-        try:
-            # Reshape for model input
-            if len(features.shape) == 2:
-                features = features.reshape(1, -1)
-            
-            # Predict
-            prediction = self.model.predict(features, verbose=0)
-            
-            # Interpret prediction (assuming output is [buy_prob, sell_prob, hold_prob])
-            action_idx = np.argmax(prediction[0])
-            confidence = float(prediction[0][action_idx])
-            
-            actions = ['buy', 'sell', 'hold']
-            action = actions[action_idx]
-            
-            return action, confidence
-            
-        except Exception as e:
-            logger.error(f"Error in prediction: {e}")
+        # Priority 2: Use Keras model if available
+        if self.model is not None:
+            try:
+                # Reshape for model input
+                if len(features.shape) == 2:
+                    features = features.reshape(1, -1)
+                
+                # Predict
+                prediction = self.model.predict(features, verbose=0)
+                
+                # Interpret prediction (assuming output is [buy_prob, sell_prob, hold_prob])
+                action_idx = np.argmax(prediction[0])
+                confidence = float(prediction[0][action_idx])
+                
+                actions = ['buy', 'sell', 'hold']
+                action = actions[action_idx]
+                
+                return action, confidence
+                
+            except Exception as e:
+                logger.error(f"Error in Keras prediction: {e}")
+        
+        # Priority 3: Fallback to rule-based strategy using RSI
+        rsi = features[0, 3] if len(features[0]) > 3 else 50
+        if rsi < 30:
+            return 'buy', 0.7
+        elif rsi > 70:
+            return 'sell', 0.7
+        else:
             return 'hold', 0.5
     
     async def execute_trade(
