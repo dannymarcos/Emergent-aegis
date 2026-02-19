@@ -115,6 +115,9 @@ class Bot(BaseModel):
     leverage: int = 1
     status: str = "stopped"
     strategy_params: Dict[str, Any] = {}
+    paper_trading: bool = True
+    trade_amount: float = 0.001
+    paper_balance: float = 10000.0  # Balance ficticio inicial
     total_profit_usd: float = 0.0
     total_trades: int = 0
     win_rate: float = 0.0
