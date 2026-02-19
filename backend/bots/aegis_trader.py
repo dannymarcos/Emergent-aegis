@@ -275,7 +275,8 @@ class AegisTrader:
         market_type: str = 'spot',
         leverage: int = 1,
         user_id: str = None,
-        bot_id: str = None
+        bot_id: str = None,
+        paper_trading: bool = False
     ) -> Dict:
         """
         Ejecutar un ciclo completo de trading:
