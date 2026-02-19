@@ -992,6 +992,56 @@ async def get_clawdbot_history(user: dict = Depends(get_current_user)):
     history = await clawdbot.get_conversation_history(user["user_id"])
     return {"history": history}
 
+@api_router.post("/clawdbot/analyze-market")
+async def clawdbot_analyze_market(
+    symbol: str,
+    timeframe: str = "1h",
+    exchange_id: str = "binance",
+    user: dict = Depends(get_current_user)
+):
+    """
+    ClawdBot analiza el mercado en tiempo real y da recomendación
+    con razonamiento profundo
+    """
+    # Get exchange credentials
+    key_doc = await db.exchange_api_keys.find_one({
+        "user_id": user["user_id"],
+        "exchange_id": exchange_id
+    }, {"_id": 0})
+    
+    if not key_doc:
+        raise HTTPException(status_code=404, detail="Exchange not connected. Please connect an exchange first.")
+    
+    try:
+        # Initialize exchange
+        exchange = await exchange_service.initialize_exchange(
+            exchange_id,
+            key_doc["api_key"],
+            decrypt_data(key_doc["api_secret_encrypted"]),
+            decrypt_data(key_doc["api_passphrase_encrypted"]) if key_doc.get("api_passphrase_encrypted") else None,
+            key_doc.get("testnet", False)
+        )
+        
+        # Get OHLCV data
+        ohlcv = await exchange_service.get_ohlcv(exchange, symbol, timeframe, limit=200)
+        
+        # Get ClawdBot analysis
+        analysis = await clawdbot.analyze_market_and_recommend(
+            ohlcv, symbol, timeframe, user["user_id"]
+        )
+        
+        return {
+            "symbol": symbol,
+            "timeframe": timeframe,
+            "exchange": exchange_id,
+            "analysis": analysis,
+            "timestamp": datetime.now(timezone.utc).isoformat()
+        }
+        
+    except Exception as e:
+        logger.error(f"Error in ClawdBot market analysis: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 # Include the router
 app.include_router(api_router)
 
