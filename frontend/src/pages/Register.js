@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import React, { useMemo, useState } from 'react';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,13 +14,15 @@ const Register = () => {
   const [loading, setLoading] = useState(false);
   const { register } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const referralCode = useMemo(() => searchParams.get('ref') || '', [searchParams]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
 
     try {
-      await register(email, password, name);
+      await register(email, password, name, referralCode || null);
       toast.success('Registration successful!');
       
       // Check if user is admin
@@ -92,6 +94,19 @@ const Register = () => {
                 minLength={6}
                 data-testid="register-password-input"
                 className="mt-1"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="referral">Referral Code</Label>
+              <Input
+                id="referral"
+                type="text"
+                value={referralCode}
+                readOnly
+                data-testid="register-referral-input"
+                className="mt-1"
+                placeholder="Optional referral code"
               />
             </div>
 

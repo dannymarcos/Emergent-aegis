@@ -92,7 +92,7 @@ const Landing = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="bg-[#121212] border border-[#27272A] rounded-sm p-8 hover:border-[#00D4FF] hover:shadow-[0_0_20px_rgba(0,212,255,0.2)] transition-all">
             <Bot className="text-[#00D4FF] mb-4" size={40} />
-            <h3 className="text-2xl font-bold text-white mb-3">ClawdBot IA</h3>
+            <h3 className="text-2xl font-bold text-white mb-3">AegisIA</h3>
             <p className="text-[#A1A1AA]">
               Asistente inteligente que opera, analiza y te alerta 24/7
             </p>
@@ -145,7 +145,7 @@ const Landing = () => {
       {/* Footer */}
       <div className="relative z-10 border-t border-[#27272A] py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-[#A1A1AA]">
-          <p>© 2026 AEGIS IA. Powered by ClawdBot AI.</p>
+          <p>© 2026 AEGIS IA. Powered by AegisIA.</p>
         </div>
       </div>
     </div>

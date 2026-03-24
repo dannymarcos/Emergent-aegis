@@ -1,7 +1,7 @@
 import React from 'react';
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';
-import ClawdBot from './ClawdBot';
+import AegisIA from './AegisIA';
 
 const Layout = ({ children }) => {
   return (
@@ -13,7 +13,7 @@ const Layout = ({ children }) => {
           {children}
         </main>
       </div>
-      <ClawdBot />
+      <AegisIA />
     </div>
   );
 };

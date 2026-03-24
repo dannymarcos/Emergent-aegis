@@ -32,6 +32,7 @@ class UserCreate(BaseModel):
     email: EmailStr
     password: str
     name: str
+    referral_code: Optional[str] = None
 
 class UserLogin(BaseModel):
     email: EmailStr
@@ -54,6 +55,17 @@ class UserSession(BaseModel):
     session_token: str
     expires_at: datetime
     created_at: datetime
+
+class UserBillingProfileUpdate(BaseModel):
+    payout_wallet_address: Optional[str] = None
+    referral_wallet_address: Optional[str] = None
+
+class AdminBillingConfigUpdate(BaseModel):
+    commission_enabled: bool = True
+    platform_commission_pct: float = Field(default=20.0, ge=0, le=100)
+    referral_share_pct: float = Field(default=5.0, ge=0, le=100)
+    platform_wallet_address: str
+    referral_base_url: Optional[str] = None
 
 # Exchange Models
 class ExchangeApiKeyCreate(BaseModel):
@@ -89,12 +101,18 @@ class BotCreate(BaseModel):
     market_type: MarketType
     symbol: str
     leverage: Optional[int] = 1
-    strategy_params: Optional[Dict[str, Any]] = {}
+    capital_usd: float = Field(gt=0)
+    timeframe: str = "1h"
+    history_limit: int = Field(default=120, ge=50, le=500)
+    strategy_params: Dict[str, Any] = Field(default_factory=dict)
 
 class BotUpdate(BaseModel):
     name: Optional[str] = None
     symbol: Optional[str] = None
     leverage: Optional[int] = None
+    capital_usd: Optional[float] = Field(default=None, gt=0)
+    timeframe: Optional[str] = None
+    history_limit: Optional[int] = Field(default=None, ge=50, le=500)
     strategy_params: Optional[Dict[str, Any]] = None
 
 class Bot(BaseModel):
@@ -107,8 +125,18 @@ class Bot(BaseModel):
     market_type: str
     symbol: str
     leverage: int = 1
+    capital_usd: float = 0.0
+    timeframe: str = "1h"
+    history_limit: int = 120
     status: str = "stopped"
-    strategy_params: Dict[str, Any] = {}
+    strategy_params: Dict[str, Any] = Field(default_factory=dict)
+    last_signal: Optional[str] = None
+    last_signal_confidence: Optional[float] = None
+    last_signal_reason: Optional[str] = None
+    initial_price: Optional[float] = None
+    current_price: Optional[float] = None
+    last_order_amount: Optional[float] = None
+    profit_loss_pct: float = 0.0
     total_profit_usd: float = 0.0
     total_trades: int = 0
     win_rate: float = 0.0
@@ -184,3 +212,20 @@ class NewsItem(BaseModel):
     source: str
     published_at: datetime
     image_url: Optional[str] = None
+
+
+# Copy Trading Models
+class CopyTradingProviderCreate(BaseModel):
+    nickname: str = Field(min_length=2, max_length=60)
+    description: Optional[str] = None
+    risk_level: str = Field(default="medium")
+    default_multiplier: float = Field(default=1.0, gt=0, le=5)
+
+
+class CopyTradingFollowCreate(BaseModel):
+    provider_user_id: str
+    exchange_id: str
+    allocation_pct: float = Field(gt=0, le=100)
+    multiplier: float = Field(default=1.0, gt=0, le=5)
+    max_trade_usd: Optional[float] = Field(default=None, gt=0)
+    active: bool = True
