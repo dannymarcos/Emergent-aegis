@@ -44,9 +44,9 @@ export const AuthProvider = ({ children }) => {
     return response.data;
   };
 
-  const register = async (email, password, name) => {
+  const register = async (email, password, name, referralCode = null) => {
     const response = await axios.post(`${API}/auth/register`,
-      { email, password, name },
+      { email, password, name, referral_code: referralCode },
       { withCredentials: true }
     );
     setUser(response.data.user);

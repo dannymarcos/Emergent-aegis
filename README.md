@@ -1,75 +1,186 @@
-# AEGIS IA - Multi-Exchange Trading Platform
+# AegisIA Trading Platform
 
-Plataforma profesional de trading automatizado que conecta con más de 10 exchanges de criptomonedas.
+Plataforma de trading con IA orientada a **análisis institucional**, bots automatizados, arbitraje, copy-trading, billing/referrals y panel admin.
 
-## 🚀 Características
+---
 
-### ✅ Exchanges Soportados (12+)
-- Binance
-- Bybit
-- OKX
-- KuCoin
-- Kraken
-- Gate.io
-- MEXC
-- Coinex
-- BingX
-- Bitget
-- HTX
-- Bitmart
+## 1) Qué incluye el proyecto
 
-### ✅ Funcionalidades Principales
+### Backend (FastAPI + MongoDB)
+- Autenticación email/password + OAuth session.
+- Conexión de exchanges vía CCXT (keys por usuario).
+- Trading manual (spot/futures), bots, run-cycle, PnL y stats.
+- AegisIA:
+  - chat,
+  - market analysis / prediction,
+  - institutional signal bundle,
+  - WorldMonitor status.
+- Pipeline de conocimiento y entrenamiento:
+  - ingest/validate/sync,
+  - backtests,
+  - quant training,
+  - retraining policy.
+- Arbitrage engine (depth + fees/slippage).
+- Profit sharing, referrals y copy trading.
+- Endpoints admin para observabilidad/operación.
 
-1. **Autenticación Dual**
-   - Email + Contraseña (tradicional)
-   - Google OAuth (Emergent-managed)
-   - Sistema KYC básico integrado
+### Frontend (React)
+- Dashboard de usuario.
+- Trading manual con chart.
+- Gestión de bots.
+- Settings (exchanges, billing profile).
+- Panel admin (stats, pipeline, training config, billing config, users).
+- Widget/ventana de AegisIA.
 
-2. **Gestión de Bots (hasta 20 por usuario)**
-   - Crear, iniciar, detener y eliminar bots
-   - Soporte para spot y futuros
-   - Apalancamiento configurable (1x-125x)
-   - Estadísticas de P&L en tiempo real
+---
 
-3. **Trading Manual**
-   - Gráficos profesionales (LightWeight Charts)
-   - Órdenes market y limit
-   - Soporte spot y futuros con leverage
-   - Stop loss y take profit
+## 2) Requisitos de instalación
 
-4. **Arbitraje**
-   - Detección automática de oportunidades entre exchanges
-   - Actualización en tiempo real
-   - Cálculo de porcentajes de ganancia
+### Sistema
+- Python 3.10+
+- Node 18+
+- npm
+- MongoDB (local o remoto)
 
-5. **Noticias Crypto**
-   - Feed actualizado de noticias
-   - Fuentes gratuitas (Financial Modeling Prep API)
-   - Integración con CoinGecko para datos de mercado
+### Dependencias runtime críticas (backend)
+Estas son obligatorias para validación real sin stubs:
+- `motor`
+- `ccxt`
+- `cryptography`
+- `numpy`
 
-6. **Dashboard**
-   - Estadísticas globales
-   - Resumen de P&L
-   - Bots activos vs totales
-   - Exchanges conectados
+El backend expone chequeo en:
+- `GET /api/health/runtime-dependencies`
 
-## 🤖 Integración de Tu Bot
+---
 
-### Ubicación del Bot
-Coloca tu archivo de bot en: `/app/backend/bots/trading_bot.mts`
+## 3) Configuración de entorno
 
-### API Disponible para el Bot
+Crea `backend/.env` (ejemplo):
 
-Tu bot puede usar los siguientes endpoints (ver BOT_INTEGRATION.md para más detalles)
+```env
+MONGO_URL=mongodb://localhost:27017
+DB_NAME=aegisia
+CORS_ORIGINS=http://localhost:3000
+FRONTEND_URL=http://localhost:3000
+```
 
-## 🔐 Seguridad
+> Si usas Mongo Atlas, coloca tu connection string en `MONGO_URL`.
 
-- API keys encriptadas con Fernet (AES-128)
-- Sesiones JWT con expiración de 7 días
-- Cookies httpOnly, secure, sameSite="none"
-- KYC básico para verificación de usuarios
+---
 
-## 📝 Documentación Adicional
+## 4) Instalación y arranque
 
-- [Integración del Bot](BOT_INTEGRATION.md)
-- [Testing Auth](auth_testing.md)
+### Backend
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn server:app --reload --host 0.0.0.0 --port 8000
+```
+
+### Frontend
+```bash
+cd frontend
+npm install
+npm start
+```
+
+---
+
+## 5) Acceso admin solicitado
+
+Se dejó fijo para acceso administrativo principal:
+- **Email:** `dannyriveralloret@gmail.com`
+- **Password:** `admin@aegisia`
+
+Comportamiento implementado:
+- Esa cuenta se asegura/actualiza en startup del backend.
+- El email admin queda reservado para evitar registros de usuario normal con ese correo.
+- Para ese email, el login exige esa contraseña.
+
+---
+
+## 6) Cómo funciona AegisIA (alto nivel)
+
+### Flujo
+1. Carga conocimiento local (`indicators/strategies/regimes/source_repositories`).
+2. Sincroniza repos externos (incluyendo WorldMonitor si está configurado y sincronizado).
+3. Construye snapshot de mercado (ticker + OHLCV + indicadores).
+4. Calcula predicción (`buy/sell/hold`) con score direccional.
+5. Genera señal institucional por confluencias:
+   - macro bias,
+   - estructura,
+   - liquidez,
+   - sesión,
+   - confianza del predictor.
+6. Expone endpoints para consumo por frontend/admin.
+
+---
+
+## 7) Endpoints clave
+
+### Auth
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+
+### AegisIA
+- `POST /api/aegisia/chat`
+- `GET /api/aegisia/history`
+- `GET /api/aegisia/market-analysis`
+- `GET /api/aegisia/predict`
+- `GET /api/aegisia/institutional-signal`
+- `GET /api/aegisia/world-monitor-status`
+- `POST /api/aegisia/execute-trade`
+
+### Bots
+- `GET /api/bots`
+- `POST /api/bots`
+- `POST /api/bots/{bot_id}/start`
+- `POST /api/bots/{bot_id}/run-cycle`
+- `POST /api/bots/{bot_id}/stop`
+
+### Admin
+- `GET /api/admin/stats`
+- `GET /api/admin/aegisia/pipeline/status`
+- `POST /api/admin/aegisia/pipeline/ingest`
+- `POST /api/admin/aegisia/pipeline/validate`
+- `POST /api/admin/aegisia/pipeline/sync-repositories`
+- `POST /api/admin/aegisia/pipeline/backtest-running-bots`
+- `POST /api/admin/aegisia/pipeline/quant-train-running-bots`
+- `POST /api/admin/aegisia/pipeline/retraining-policy`
+- `GET /api/admin/aegisia/institutional-report`
+
+---
+
+## 8) MongoDB: ¿está listo para correr?
+
+Sí. El backend usa MongoDB como datastore principal para:
+- usuarios/sesiones,
+- exchange keys,
+- trades/bots/runtime events,
+- pipeline jobs/knowledge cache,
+- billing/referrals/profit_shares,
+- copy trading links,
+- learning/training artifacts.
+
+Con `MONGO_URL` y `DB_NAME` correctos, el sistema está preparado para correr sobre MongoDB.
+
+---
+
+## 9) Verificaciones rápidas recomendadas
+
+1. `GET /api/health/runtime-dependencies`
+2. Login admin con correo/clave indicada.
+3. Conectar al menos 1 exchange en Settings.
+4. `GET /api/aegisia/world-monitor-status`
+5. `GET /api/aegisia/institutional-signal?symbol=BTC/USDT&timeframe=1h`
+6. Crear bot y ejecutar `run-cycle`.
+
+---
+
+## 10) Notas
+
+- Para resultados de mercado reales, necesitas dependencias runtime completas + conectividad a exchanges/APIs.
+- Si faltan dependencias, usa el endpoint de health para detectarlas antes de pruebas E2E.

@@ -1,0 +1,125 @@
+{
+  "repository_name": "AegisIA Market Regime Playbooks",
+  "version": 1,
+  "playbooks": [
+    {
+      "regime": "lateral",
+      "recognition": [
+        "ADX bajo",
+        "precio oscilando en rango",
+        "rupturas que fallan"
+      ],
+      "indicators": [
+        "RSI",
+        "Bollinger Bands",
+        "VWAP",
+        "Volume Profile"
+      ],
+      "strategy_families": [
+        "Mean Reversion",
+        "Grid Trading",
+        "VWAP Reversion"
+      ],
+      "execution_notes": "Buscar extremos del rango, no perseguir rupturas sin volumen."
+    },
+    {
+      "regime": "tendencia",
+      "recognition": [
+        "EMA20/50 alineadas",
+        "máximos y mínimos crecientes o decrecientes",
+        "ADX alto"
+      ],
+      "indicators": [
+        "EMA",
+        "MACD",
+        "ADX",
+        "Supertrend"
+      ],
+      "strategy_families": [
+        "Trend Following",
+        "Momentum",
+        "Turtle Breakout"
+      ],
+      "execution_notes": "Entrar en pullback o breakout confirmado, usar trailing stop."
+    },
+    {
+      "regime": "alta volatilidad",
+      "recognition": [
+        "ATR expandiéndose",
+        "bandas ensanchándose",
+        "eventos o noticias"
+      ],
+      "indicators": [
+        "ATR",
+        "Bollinger Bands",
+        "Volume",
+        "Donchian Channels"
+      ],
+      "strategy_families": [
+        "Breakout",
+        "Volatility Expansion",
+        "News Trading"
+      ],
+      "execution_notes": "Reducir tamaño nominal, priorizar confirmación por volumen."
+    },
+    {
+      "regime": "institucional",
+      "recognition": [
+        "POC/VAH/VAL relevantes",
+        "VWAP actuando como imán",
+        "zonas de liquidez claras"
+      ],
+      "indicators": [
+        "VWAP",
+        "Anchored VWAP",
+        "Volume Profile",
+        "Order Flow / Delta"
+      ],
+      "strategy_families": [
+        "Order Flow / Tape Reading",
+        "Order Block Retest",
+        "Liquidity Sweep Reversal"
+      ],
+      "execution_notes": "Operar solo en zonas donde el flujo valide absorción o desplazamiento."
+    },
+    {
+      "regime": "sesion_londres_breakout",
+      "recognition": [
+        "rango asiático definido",
+        "incremento de volumen en apertura europea"
+      ],
+      "indicators": [
+        "Session levels",
+        "Volume",
+        "ATR",
+        "VWAP"
+      ],
+      "strategy_families": [
+        "London Breakout",
+        "Session Breakout",
+        "Opening Range Breakout"
+      ],
+      "execution_notes": "Esperar ruptura del rango previo con confirmación, evitar primera vela sin seguimiento."
+    },
+    {
+      "regime": "derivados",
+      "recognition": [
+        "funding extremo",
+        "OI en expansión",
+        "basis desalineado"
+      ],
+      "indicators": [
+        "Funding Rate",
+        "Open Interest",
+        "Basis",
+        "Long/Short Ratio"
+      ],
+      "strategy_families": [
+        "Funding/Perp Basis",
+        "Arbitrage",
+        "Trend + Pullback + Sentiment"
+      ],
+      "execution_notes": "No usar apalancamiento agresivo sin confirmar positioning y liquidez."
+    }
+  ]
+}

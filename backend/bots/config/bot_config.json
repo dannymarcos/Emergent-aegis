@@ -4,7 +4,33 @@
     "description": "Estrategia de grid trading para mercados laterales",
     "default_params": {
       "grid_levels": 10,
-      "price_range": 5
+      "price_range": 5,
+      "position_size_usd": 100,
+      "take_profit_pct": 2.5,
+      "stop_loss_pct": 1.5
+    },
+    "library_stack": [
+      "Stable-Baselines3",
+      "FinRL",
+      "vectorbt",
+      "Freqtrade"
+    ],
+    "supported_market_types": [
+      "spot",
+      "futures"
+    ],
+    "training": {
+      "enabled": true,
+      "mode": "historical_auto_retrain",
+      "default_interval_hours": 2,
+      "lookback_days": 180,
+      "admin_controlled": true
+    },
+    "execution": {
+      "api_required": true,
+      "supports_live_trading": true,
+      "entry_exit_tracking": true,
+      "exchange_connection_source": "user_api_keys"
     }
   },
   "bot_02": {
@@ -12,7 +38,33 @@
     "description": "Dollar Cost Averaging automático",
     "default_params": {
       "interval": "1h",
-      "amount_per_order": 100
+      "amount_per_order": 100,
+      "position_size_usd": 100,
+      "take_profit_pct": 2.5,
+      "stop_loss_pct": 1.5
+    },
+    "library_stack": [
+      "Stable-Baselines3",
+      "FinRL",
+      "vectorbt",
+      "Freqtrade"
+    ],
+    "supported_market_types": [
+      "spot",
+      "futures"
+    ],
+    "training": {
+      "enabled": true,
+      "mode": "historical_auto_retrain",
+      "default_interval_hours": 2,
+      "lookback_days": 180,
+      "admin_controlled": true
+    },
+    "execution": {
+      "api_required": true,
+      "supports_live_trading": true,
+      "entry_exit_tracking": true,
+      "exchange_connection_source": "user_api_keys"
     }
   },
   "bot_03": {
@@ -20,7 +72,33 @@
     "description": "Trading de alta frecuencia para ganancias rápidas",
     "default_params": {
       "profit_target": 0.5,
-      "stop_loss": 0.3
+      "stop_loss": 0.3,
+      "position_size_usd": 100,
+      "take_profit_pct": 2.5,
+      "stop_loss_pct": 1.5
+    },
+    "library_stack": [
+      "Stable-Baselines3",
+      "FinRL",
+      "vectorbt",
+      "Freqtrade"
+    ],
+    "supported_market_types": [
+      "spot",
+      "futures"
+    ],
+    "training": {
+      "enabled": true,
+      "mode": "historical_auto_retrain",
+      "default_interval_hours": 2,
+      "lookback_days": 180,
+      "admin_controlled": true
+    },
+    "execution": {
+      "api_required": true,
+      "supports_live_trading": true,
+      "entry_exit_tracking": true,
+      "exchange_connection_source": "user_api_keys"
     }
   },
   "bot_04": {
@@ -28,7 +106,33 @@
     "description": "Sigue la tendencia del mercado",
     "default_params": {
       "ema_period": 20,
-      "rsi_period": 14
+      "rsi_period": 14,
+      "position_size_usd": 100,
+      "take_profit_pct": 2.5,
+      "stop_loss_pct": 1.5
+    },
+    "library_stack": [
+      "Stable-Baselines3",
+      "FinRL",
+      "vectorbt",
+      "Freqtrade"
+    ],
+    "supported_market_types": [
+      "spot",
+      "futures"
+    ],
+    "training": {
+      "enabled": true,
+      "mode": "historical_auto_retrain",
+      "default_interval_hours": 2,
+      "lookback_days": 180,
+      "admin_controlled": true
+    },
+    "execution": {
+      "api_required": true,
+      "supports_live_trading": true,
+      "entry_exit_tracking": true,
+      "exchange_connection_source": "user_api_keys"
     }
   },
   "bot_05": {
@@ -36,110 +140,533 @@
     "description": "Compra sobreventa, vende sobrecompra",
     "default_params": {
       "bb_period": 20,
-      "bb_stddev": 2
+      "bb_stddev": 2,
+      "position_size_usd": 100,
+      "take_profit_pct": 2.5,
+      "stop_loss_pct": 1.5
+    },
+    "library_stack": [
+      "Stable-Baselines3",
+      "FinRL",
+      "vectorbt",
+      "Freqtrade"
+    ],
+    "supported_market_types": [
+      "spot",
+      "futures"
+    ],
+    "training": {
+      "enabled": true,
+      "mode": "historical_auto_retrain",
+      "default_interval_hours": 2,
+      "lookback_days": 180,
+      "admin_controlled": true
+    },
+    "execution": {
+      "api_required": true,
+      "supports_live_trading": true,
+      "entry_exit_tracking": true,
+      "exchange_connection_source": "user_api_keys"
     }
   },
   "bot_06": {
     "name": "Arbitrage Bot",
     "description": "Arbitraje entre diferentes pares",
     "default_params": {
-      "min_profit": 0.5
+      "min_profit": 0.5,
+      "position_size_usd": 100,
+      "take_profit_pct": 2.5,
+      "stop_loss_pct": 1.5
+    },
+    "library_stack": [
+      "Stable-Baselines3",
+      "FinRL",
+      "vectorbt",
+      "Freqtrade"
+    ],
+    "supported_market_types": [
+      "spot",
+      "futures"
+    ],
+    "training": {
+      "enabled": true,
+      "mode": "historical_auto_retrain",
+      "default_interval_hours": 2,
+      "lookback_days": 180,
+      "admin_controlled": true
+    },
+    "execution": {
+      "api_required": true,
+      "supports_live_trading": true,
+      "entry_exit_tracking": true,
+      "exchange_connection_source": "user_api_keys"
     }
   },
   "bot_07": {
     "name": "Market Maker Bot",
     "description": "Provee liquidez al mercado",
     "default_params": {
-      "spread": 0.2
+      "spread": 0.2,
+      "position_size_usd": 100,
+      "take_profit_pct": 2.5,
+      "stop_loss_pct": 1.5
+    },
+    "library_stack": [
+      "Stable-Baselines3",
+      "FinRL",
+      "vectorbt",
+      "Freqtrade"
+    ],
+    "supported_market_types": [
+      "spot",
+      "futures"
+    ],
+    "training": {
+      "enabled": true,
+      "mode": "historical_auto_retrain",
+      "default_interval_hours": 2,
+      "lookback_days": 180,
+      "admin_controlled": true
+    },
+    "execution": {
+      "api_required": true,
+      "supports_live_trading": true,
+      "entry_exit_tracking": true,
+      "exchange_connection_source": "user_api_keys"
     }
   },
   "bot_08": {
     "name": "Breakout Bot",
     "description": "Opera en rompimientos de rango",
     "default_params": {
-      "lookback_period": 24
+      "lookback_period": 24,
+      "position_size_usd": 100,
+      "take_profit_pct": 2.5,
+      "stop_loss_pct": 1.5
+    },
+    "library_stack": [
+      "Stable-Baselines3",
+      "FinRL",
+      "vectorbt",
+      "Freqtrade"
+    ],
+    "supported_market_types": [
+      "spot",
+      "futures"
+    ],
+    "training": {
+      "enabled": true,
+      "mode": "historical_auto_retrain",
+      "default_interval_hours": 2,
+      "lookback_days": 180,
+      "admin_controlled": true
+    },
+    "execution": {
+      "api_required": true,
+      "supports_live_trading": true,
+      "entry_exit_tracking": true,
+      "exchange_connection_source": "user_api_keys"
     }
   },
   "bot_09": {
     "name": "Volume Bot",
     "description": "Basado en análisis de volumen",
     "default_params": {
-      "volume_threshold": 1.5
+      "volume_threshold": 1.5,
+      "position_size_usd": 100,
+      "take_profit_pct": 2.5,
+      "stop_loss_pct": 1.5
+    },
+    "library_stack": [
+      "Stable-Baselines3",
+      "FinRL",
+      "vectorbt",
+      "Freqtrade"
+    ],
+    "supported_market_types": [
+      "spot",
+      "futures"
+    ],
+    "training": {
+      "enabled": true,
+      "mode": "historical_auto_retrain",
+      "default_interval_hours": 2,
+      "lookback_days": 180,
+      "admin_controlled": true
+    },
+    "execution": {
+      "api_required": true,
+      "supports_live_trading": true,
+      "entry_exit_tracking": true,
+      "exchange_connection_source": "user_api_keys"
     }
   },
   "bot_10": {
     "name": "News Trading Bot",
     "description": "Opera basado en noticias",
     "default_params": {
-      "sentiment_threshold": 0.7
+      "sentiment_threshold": 0.7,
+      "position_size_usd": 100,
+      "take_profit_pct": 2.5,
+      "stop_loss_pct": 1.5
+    },
+    "library_stack": [
+      "Stable-Baselines3",
+      "FinRL",
+      "vectorbt",
+      "Freqtrade"
+    ],
+    "supported_market_types": [
+      "spot",
+      "futures"
+    ],
+    "training": {
+      "enabled": true,
+      "mode": "historical_auto_retrain",
+      "default_interval_hours": 2,
+      "lookback_days": 180,
+      "admin_controlled": true
+    },
+    "execution": {
+      "api_required": true,
+      "supports_live_trading": true,
+      "entry_exit_tracking": true,
+      "exchange_connection_source": "user_api_keys"
     }
   },
   "bot_11": {
     "name": "Futures Bot",
     "description": "Especializado en futuros con leverage",
     "default_params": {
-      "max_leverage": 10
+      "max_leverage": 10,
+      "position_size_usd": 100,
+      "take_profit_pct": 2.5,
+      "stop_loss_pct": 1.5
+    },
+    "library_stack": [
+      "Stable-Baselines3",
+      "FinRL",
+      "vectorbt",
+      "Freqtrade"
+    ],
+    "supported_market_types": [
+      "spot",
+      "futures"
+    ],
+    "training": {
+      "enabled": true,
+      "mode": "historical_auto_retrain",
+      "default_interval_hours": 2,
+      "lookback_days": 180,
+      "admin_controlled": true
+    },
+    "execution": {
+      "api_required": true,
+      "supports_live_trading": true,
+      "entry_exit_tracking": true,
+      "exchange_connection_source": "user_api_keys"
     }
   },
   "bot_12": {
     "name": "Swing Trading Bot",
     "description": "Trading de medio plazo",
     "default_params": {
-      "hold_period": "24h"
+      "hold_period": "24h",
+      "position_size_usd": 100,
+      "take_profit_pct": 2.5,
+      "stop_loss_pct": 1.5
+    },
+    "library_stack": [
+      "Stable-Baselines3",
+      "FinRL",
+      "vectorbt",
+      "Freqtrade"
+    ],
+    "supported_market_types": [
+      "spot",
+      "futures"
+    ],
+    "training": {
+      "enabled": true,
+      "mode": "historical_auto_retrain",
+      "default_interval_hours": 2,
+      "lookback_days": 180,
+      "admin_controlled": true
+    },
+    "execution": {
+      "api_required": true,
+      "supports_live_trading": true,
+      "entry_exit_tracking": true,
+      "exchange_connection_source": "user_api_keys"
     }
   },
   "bot_13": {
     "name": "Momentum Bot",
     "description": "Sigue el momentum del precio",
     "default_params": {
-      "momentum_period": 12
+      "momentum_period": 12,
+      "position_size_usd": 100,
+      "take_profit_pct": 2.5,
+      "stop_loss_pct": 1.5
+    },
+    "library_stack": [
+      "Stable-Baselines3",
+      "FinRL",
+      "vectorbt",
+      "Freqtrade"
+    ],
+    "supported_market_types": [
+      "spot",
+      "futures"
+    ],
+    "training": {
+      "enabled": true,
+      "mode": "historical_auto_retrain",
+      "default_interval_hours": 2,
+      "lookback_days": 180,
+      "admin_controlled": true
+    },
+    "execution": {
+      "api_required": true,
+      "supports_live_trading": true,
+      "entry_exit_tracking": true,
+      "exchange_connection_source": "user_api_keys"
     }
   },
   "bot_14": {
     "name": "Stop Loss Hunter Bot",
     "description": "Aprovecha liquidaciones",
     "default_params": {
-      "liquidation_zone": 0.05
+      "liquidation_zone": 0.05,
+      "position_size_usd": 100,
+      "take_profit_pct": 2.5,
+      "stop_loss_pct": 1.5
+    },
+    "library_stack": [
+      "Stable-Baselines3",
+      "FinRL",
+      "vectorbt",
+      "Freqtrade"
+    ],
+    "supported_market_types": [
+      "spot",
+      "futures"
+    ],
+    "training": {
+      "enabled": true,
+      "mode": "historical_auto_retrain",
+      "default_interval_hours": 2,
+      "lookback_days": 180,
+      "admin_controlled": true
+    },
+    "execution": {
+      "api_required": true,
+      "supports_live_trading": true,
+      "entry_exit_tracking": true,
+      "exchange_connection_source": "user_api_keys"
     }
   },
   "bot_15": {
     "name": "Pattern Recognition Bot",
     "description": "Detecta patrones de velas",
     "default_params": {
-      "patterns": ["hammer", "engulfing"]
+      "patterns": [
+        "hammer",
+        "engulfing"
+      ],
+      "position_size_usd": 100,
+      "take_profit_pct": 2.5,
+      "stop_loss_pct": 1.5
+    },
+    "library_stack": [
+      "Stable-Baselines3",
+      "FinRL",
+      "vectorbt",
+      "Freqtrade"
+    ],
+    "supported_market_types": [
+      "spot",
+      "futures"
+    ],
+    "training": {
+      "enabled": true,
+      "mode": "historical_auto_retrain",
+      "default_interval_hours": 2,
+      "lookback_days": 180,
+      "admin_controlled": true
+    },
+    "execution": {
+      "api_required": true,
+      "supports_live_trading": true,
+      "entry_exit_tracking": true,
+      "exchange_connection_source": "user_api_keys"
     }
   },
   "bot_16": {
     "name": "AI Prediction Bot",
     "description": "Usa machine learning para predicción",
     "default_params": {
-      "model_type": "lstm"
+      "model_type": "lstm",
+      "position_size_usd": 100,
+      "take_profit_pct": 2.5,
+      "stop_loss_pct": 1.5
+    },
+    "library_stack": [
+      "Stable-Baselines3",
+      "FinRL",
+      "vectorbt",
+      "Freqtrade"
+    ],
+    "supported_market_types": [
+      "spot",
+      "futures"
+    ],
+    "training": {
+      "enabled": true,
+      "mode": "historical_auto_retrain",
+      "default_interval_hours": 2,
+      "lookback_days": 180,
+      "admin_controlled": true
+    },
+    "execution": {
+      "api_required": true,
+      "supports_live_trading": true,
+      "entry_exit_tracking": true,
+      "exchange_connection_source": "user_api_keys"
     }
   },
   "bot_17": {
     "name": "Multi-Pair Bot",
     "description": "Opera múltiples pares simultáneamente",
     "default_params": {
-      "pairs": ["BTC/USDT", "ETH/USDT"]
+      "pairs": [
+        "BTC/USDT",
+        "ETH/USDT"
+      ],
+      "position_size_usd": 100,
+      "take_profit_pct": 2.5,
+      "stop_loss_pct": 1.5
+    },
+    "library_stack": [
+      "Stable-Baselines3",
+      "FinRL",
+      "vectorbt",
+      "Freqtrade"
+    ],
+    "supported_market_types": [
+      "spot",
+      "futures"
+    ],
+    "training": {
+      "enabled": true,
+      "mode": "historical_auto_retrain",
+      "default_interval_hours": 2,
+      "lookback_days": 180,
+      "admin_controlled": true
+    },
+    "execution": {
+      "api_required": true,
+      "supports_live_trading": true,
+      "entry_exit_tracking": true,
+      "exchange_connection_source": "user_api_keys"
     }
   },
   "bot_18": {
     "name": "Risk Management Bot",
     "description": "Enfoque en gestión de riesgo",
     "default_params": {
-      "max_drawdown": 5
+      "max_drawdown": 5,
+      "position_size_usd": 100,
+      "take_profit_pct": 2.5,
+      "stop_loss_pct": 1.5
+    },
+    "library_stack": [
+      "Stable-Baselines3",
+      "FinRL",
+      "vectorbt",
+      "Freqtrade"
+    ],
+    "supported_market_types": [
+      "spot",
+      "futures"
+    ],
+    "training": {
+      "enabled": true,
+      "mode": "historical_auto_retrain",
+      "default_interval_hours": 2,
+      "lookback_days": 180,
+      "admin_controlled": true
+    },
+    "execution": {
+      "api_required": true,
+      "supports_live_trading": true,
+      "entry_exit_tracking": true,
+      "exchange_connection_source": "user_api_keys"
     }
   },
   "bot_19": {
     "name": "Copy Trading Bot",
     "description": "Copia trades de traders exitosos",
     "default_params": {
-      "copy_ratio": 1.0
+      "copy_ratio": 1.0,
+      "position_size_usd": 100,
+      "take_profit_pct": 2.5,
+      "stop_loss_pct": 1.5
+    },
+    "library_stack": [
+      "Stable-Baselines3",
+      "FinRL",
+      "vectorbt",
+      "Freqtrade"
+    ],
+    "supported_market_types": [
+      "spot",
+      "futures"
+    ],
+    "training": {
+      "enabled": true,
+      "mode": "historical_auto_retrain",
+      "default_interval_hours": 2,
+      "lookback_days": 180,
+      "admin_controlled": true
+    },
+    "execution": {
+      "api_required": true,
+      "supports_live_trading": true,
+      "entry_exit_tracking": true,
+      "exchange_connection_source": "user_api_keys"
     }
   },
   "bot_20": {
     "name": "Custom Strategy Bot",
     "description": "Tu estrategia personalizada",
-    "default_params": {}
+    "default_params": {
+      "position_size_usd": 100,
+      "take_profit_pct": 2.5,
+      "stop_loss_pct": 1.5
+    },
+    "library_stack": [
+      "Stable-Baselines3",
+      "FinRL",
+      "vectorbt",
+      "Freqtrade"
+    ],
+    "supported_market_types": [
+      "spot",
+      "futures"
+    ],
+    "training": {
+      "enabled": true,
+      "mode": "historical_auto_retrain",
+      "default_interval_hours": 2,
+      "lookback_days": 180,
+      "admin_controlled": true
+    },
+    "execution": {
+      "api_required": true,
+      "supports_live_trading": true,
+      "entry_exit_tracking": true,
+      "exchange_connection_source": "user_api_keys"
+    }
   }
 }

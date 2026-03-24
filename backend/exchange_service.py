@@ -64,6 +64,20 @@ class ExchangeService:
         except Exception as e:
             logger.error(f"Connection test failed: {e}")
             return False
+
+    def get_capabilities(self, exchange: ccxt.Exchange) -> Dict:
+        """Expose the exchange capabilities relevant for trading/billing checks."""
+        has = getattr(exchange, "has", {}) or {}
+        return {
+            "fetch_balance": bool(has.get("fetchBalance")),
+            "create_order": bool(has.get("createOrder")),
+            "fetch_ohlcv": bool(has.get("fetchOHLCV")),
+            "fetch_ticker": bool(has.get("fetchTicker")),
+            "withdraw": bool(has.get("withdraw")),
+            "set_leverage": bool(has.get("setLeverage")),
+            "billing_supported": bool(has.get("fetchBalance")) and bool(has.get("createOrder")),
+            "auto_settlement_supported": bool(has.get("withdraw")),
+        }
     
     async def get_balance(self, exchange: ccxt.Exchange, market_type: str = 'spot') -> Dict:
         """

@@ -1,0 +1,182 @@
+{
+  "repository_name": "AegisIA Source Repositories",
+  "version": 1,
+  "repositories": [
+    {
+      "name": "quant-trading",
+      "url": "https://github.com/je-suis-tm/quant-trading",
+      "type": "strategy_codebase",
+      "focus": [
+        "RSI strategy",
+        "Bollinger Bands",
+        "MACD",
+        "Pair trading",
+        "London Breakout",
+        "Momentum",
+        "Options"
+      ],
+      "learn_objectives": [
+        "extraer estrategias implementadas en Python",
+        "identificar indicadores usados por estrategia",
+        "mapear en qué condición de mercado funciona cada enfoque"
+      ],
+      "aegisia_use": "Repositorio base para ejemplos cuantitativos reales y setups clásicos."
+    },
+    {
+      "name": "Superalgos",
+      "url": "https://github.com/Superalgos/Superalgos",
+      "type": "full_trading_platform",
+      "focus": [
+        "visual strategy design",
+        "backtesting",
+        "data mining",
+        "automation bots",
+        "crypto trading"
+      ],
+      "learn_objectives": [
+        "entender flujos de diseño visual y bot orchestration",
+        "extraer ideas de backtesting y data mining"
+      ],
+      "aegisia_use": "Fuente para playbooks de automatización y análisis de pipeline completo."
+    },
+    {
+      "name": "TensorTrade",
+      "url": "https://github.com/tensortrade-org/tensortrade",
+      "type": "rl_trading_framework",
+      "focus": [
+        "reinforcement learning",
+        "gym-like environment",
+        "trainable strategies"
+      ],
+      "learn_objectives": [
+        "alinear AegisIA con flujos RL",
+        "conectar entrenamiento de bots con entornos reproducibles"
+      ],
+      "aegisia_use": "Referencia para entrenamiento futuro con RL y agentes entrenables."
+    },
+    {
+      "name": "trading_system",
+      "url": "https://github.com/bhvignesh/trading_system",
+      "type": "strategy_optimization",
+      "focus": [
+        "momentum",
+        "mean reversion",
+        "breakout",
+        "automatic optimization"
+      ],
+      "learn_objectives": [
+        "clasificar estrategias por familia",
+        "extraer métricas de evaluación y optimización"
+      ],
+      "aegisia_use": "Base para playbooks de optimización de estrategia."
+    },
+    {
+      "name": "awesome-systematic-trading",
+      "url": "https://github.com/paperswithbacktest/awesome-systematic-trading",
+      "type": "curated_meta_repository",
+      "focus": [
+        "40+ strategies",
+        "libraries",
+        "books",
+        "research",
+        "systematic trading resources"
+      ],
+      "learn_objectives": [
+        "expandir cobertura de familias de estrategias",
+        "enriquecer clasificación sistemática"
+      ],
+      "aegisia_use": "Meta-fuente para ampliar estrategia, research y tooling."
+    },
+    {
+      "name": "TA-Lib Python",
+      "url": "https://github.com/TA-Lib/ta-lib-python",
+      "type": "indicator_library",
+      "focus": [
+        "150+ indicators",
+        "candlestick pattern recognition",
+        "Python wrapper"
+      ],
+      "learn_objectives": [
+        "cubrir indicadores clásicos y patrones de vela",
+        "normalizar nomenclatura de indicadores"
+      ],
+      "aegisia_use": "Fuente para amplitud de indicadores y patrones."
+    },
+    {
+      "name": "ta",
+      "url": "https://github.com/bukosabino/ta",
+      "type": "indicator_library",
+      "focus": [
+        "technical analysis with pandas",
+        "Python modern workflows"
+      ],
+      "learn_objectives": [
+        "alinear indicadores con pandas",
+        "facilitar feature engineering"
+      ],
+      "aegisia_use": "Referencia para implementación moderna en Python."
+    },
+    {
+      "name": "Linus Indicator Collection",
+      "url": "https://github.com/Linus404/Linus-Indicator-collection",
+      "type": "trader_indicator_collection",
+      "focus": [
+        "VWAP",
+        "Volume Profile",
+        "Order Flow",
+        "Wyckoff"
+      ],
+      "learn_objectives": [
+        "enriquecer indicadores institucionales y de order flow",
+        "mapear POC y zonas de liquidez"
+      ],
+      "aegisia_use": "Fuente para lectura institucional y order flow."
+    },
+    {
+      "name": "chart-patterns",
+      "url": "https://github.com/MarcosACH/chart-patterns",
+      "type": "pattern_detection",
+      "focus": [
+        "double top",
+        "double bottom",
+        "market structure"
+      ],
+      "learn_objectives": [
+        "reconocer patrones chartistas y estructura"
+      ],
+      "aegisia_use": "Apoyo para detección automática de patrones y estructura."
+    },
+    {
+      "name": "volume-profile",
+      "url": "https://github.com/MarcosACH/volume-profile",
+      "type": "volume_structure",
+      "focus": [
+        "POC",
+        "liquidity zones",
+        "support and resistance"
+      ],
+      "learn_objectives": [
+        "identificar zonas de liquidez reales",
+        "usar POC como referencia institucional"
+      ],
+      "aegisia_use": "Base para contextos institucionales con volume profile."
+    },
+    {
+      "name": "World Monitor",
+      "type": "macro_intelligence",
+      "url": "https://github.com/koala73/WorldMonitor",
+      "focus": [
+        "global_news",
+        "geopolitical_risk",
+        "monetary_policy",
+        "market_sentiment"
+      ],
+      "learn_objectives": [
+        "derive_macro_bias",
+        "detect_risk_escalation",
+        "map_news_to_risk_on_off"
+      ],
+      "aegisia_use": "Primary macro intelligence stream for institutional bias generation and risk escalation signals."
+    }
+  ]
+}

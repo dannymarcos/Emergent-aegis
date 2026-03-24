@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Plus, Trash2, CheckCircle, XCircle } from 'lucide-react';
+import { Plus, Trash2, CheckCircle, XCircle, Copy, Wallet, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -25,6 +25,19 @@ const Settings = () => {
     api_passphrase: '',
     testnet: false
   });
+  const [billingProfile, setBillingProfile] = useState({
+    referral_link: '',
+    referral_code: '',
+    referred_by_code: '',
+    payout_wallet_address: '',
+    referral_wallet_address: '',
+    platform_wallet_address: '',
+    platform_commission_pct: 20,
+    referral_share_pct: 5,
+    platform_commissions_paid_usd: 0,
+    referral_earnings_usd: 0,
+    referral_conversions: 0
+  });
 
   useEffect(() => {
     loadData();
@@ -32,14 +45,16 @@ const Settings = () => {
 
   const loadData = async () => {
     try {
-      const [exchangesRes, supportedRes] = await Promise.all([
+      const [exchangesRes, supportedRes, billingRes] = await Promise.all([
         axios.get(`${API}/exchanges/keys`, { withCredentials: true }),
-        axios.get(`${API}/exchanges`, { withCredentials: true })
+        axios.get(`${API}/exchanges`, { withCredentials: true }),
+        axios.get(`${API}/profile/billing`, { withCredentials: true })
       ]);
       setExchanges(exchangesRes.data.keys);
       setSupportedExchanges(supportedRes.data.exchanges);
+      setBillingProfile(billingRes.data.profile);
     } catch (error) {
-      toast.error('Failed to load exchanges');
+      toast.error('Failed to load settings');
     } finally {
       setLoading(false);
     }
@@ -69,6 +84,28 @@ const Settings = () => {
     }
   };
 
+  const handleSaveBilling = async () => {
+    try {
+      const response = await axios.put(`${API}/profile/billing`, {
+        payout_wallet_address: billingProfile.payout_wallet_address || null,
+        referral_wallet_address: billingProfile.referral_wallet_address || null,
+      }, { withCredentials: true });
+      setBillingProfile(response.data.profile);
+      toast.success('Billing profile updated');
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to update billing profile');
+    }
+  };
+
+  const copyText = async (value, label) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      toast.success(`${label} copied`);
+    } catch {
+      toast.error(`Failed to copy ${label}`);
+    }
+  };
+
   if (loading) {
     return (
       <Layout>
@@ -84,13 +121,13 @@ const Settings = () => {
       <div className="space-y-6" data-testid="settings-page">
         <div>
           <h1 className="text-3xl font-bold text-white tracking-tight">Settings</h1>
-          <p className="text-[#A1A1AA] mt-1">Manage your account and exchange connections</p>
+          <p className="text-[#A1A1AA] mt-1">Manage your account, wallets and exchange connections</p>
         </div>
 
         <Tabs defaultValue="exchanges" className="space-y-6">
           <TabsList className="bg-[#121212] border border-[#27272A]">
             <TabsTrigger value="exchanges">Exchanges</TabsTrigger>
-            <TabsTrigger value="profile">Profile</TabsTrigger>
+            <TabsTrigger value="profile">Billing & Referrals</TabsTrigger>
           </TabsList>
 
           <TabsContent value="exchanges" className="space-y-4">
@@ -131,9 +168,7 @@ const Settings = () => {
                       )}
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className={`text-xs px-2 py-1 rounded ${
-                        ex.is_connected ? 'bg-[#00FF88]/10 text-[#00FF88]' : 'bg-red-500/10 text-red-500'
-                      }`}>
+                      <span className={`text-xs px-2 py-1 rounded ${ex.is_connected ? 'bg-[#00FF88]/10 text-[#00FF88]' : 'bg-red-500/10 text-red-500'}`}>
                         {ex.is_connected ? 'Connected' : 'Disconnected'}
                       </span>
                       <Button
@@ -144,16 +179,110 @@ const Settings = () => {
                         <Trash2 size={14} />
                       </Button>
                     </div>
+                    <div className="mt-4 grid grid-cols-2 gap-2 text-[11px]">
+                      {Object.entries(ex.capabilities || {}).slice(0, 6).map(([key, value]) => (
+                        <div key={key} className="bg-[#1E1E1E] border border-[#27272A] rounded px-2 py-1 flex items-center justify-between">
+                          <span className="text-[#A1A1AA] uppercase">{key.replaceAll('_', ' ')}</span>
+                          <span className={value ? 'text-positive' : 'text-negative'}>{value ? 'YES' : 'NO'}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 ))}
               </div>
             )}
           </TabsContent>
 
-          <TabsContent value="profile">
-            <div className="bg-[#121212] border border-[#27272A] rounded-sm p-6">
-              <h2 className="text-xl font-bold text-white mb-4">Profile Settings</h2>
-              <p className="text-[#A1A1AA]">Profile management coming soon...</p>
+          <TabsContent value="profile" className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="bg-[#121212] border border-[#27272A] rounded-sm p-5">
+                <p className="text-xs text-[#A1A1AA] uppercase">Platform fee</p>
+                <p className="text-2xl font-bold text-white mt-2">{Number(billingProfile.platform_commission_pct || 0).toFixed(2)}%</p>
+                <p className="text-xs text-[#A1A1AA] mt-1">sobre ganancias netas generadas en plataforma</p>
+              </div>
+              <div className="bg-[#121212] border border-[#27272A] rounded-sm p-5">
+                <p className="text-xs text-[#A1A1AA] uppercase">Referral share</p>
+                <p className="text-2xl font-bold text-white mt-2">{Number(billingProfile.referral_share_pct || 0).toFixed(2)}%</p>
+                <p className="text-xs text-[#A1A1AA] mt-1">del fee de plataforma se distribuye al referido</p>
+              </div>
+              <div className="bg-[#121212] border border-[#27272A] rounded-sm p-5">
+                <p className="text-xs text-[#A1A1AA] uppercase">Referral earnings</p>
+                <p className="text-2xl font-bold text-positive mt-2">${Number(billingProfile.referral_earnings_usd || 0).toFixed(2)}</p>
+                <p className="text-xs text-[#A1A1AA] mt-1">conversiones: {billingProfile.referral_conversions || 0}</p>
+              </div>
+            </div>
+
+            <div className="bg-[#121212] border border-[#27272A] rounded-sm p-6 space-y-5">
+              <div>
+                <h2 className="text-xl font-bold text-white mb-1">Wallets & Referral</h2>
+                <p className="text-sm text-[#A1A1AA]">Define dónde recibes pagos de referral y dónde debes depositar las comisiones de plataforma.</p>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-white flex items-center gap-2"><Wallet size={16} /> Wallet para cobros / retiros</Label>
+                  <Input
+                    value={billingProfile.payout_wallet_address || ''}
+                    onChange={(e) => setBillingProfile((prev) => ({ ...prev, payout_wallet_address: e.target.value }))}
+                    placeholder="Tu dirección de billetera para cobros"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-white flex items-center gap-2"><Share2 size={16} /> Wallet para bonos de referido</Label>
+                  <Input
+                    value={billingProfile.referral_wallet_address || ''}
+                    onChange={(e) => setBillingProfile((prev) => ({ ...prev, referral_wallet_address: e.target.value }))}
+                    placeholder="Tu dirección para recibir referidos"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="bg-[#1E1E1E] border border-[#27272A] rounded p-4 space-y-2">
+                  <p className="text-xs text-[#A1A1AA] uppercase">Tu código de referido</p>
+                  <div className="flex gap-2">
+                    <Input value={billingProfile.referral_code || ''} readOnly />
+                    <Button type="button" variant="outline" onClick={() => copyText(billingProfile.referral_code || '', 'Referral code')}>
+                      <Copy size={14} />
+                    </Button>
+                  </div>
+                </div>
+                <div className="bg-[#1E1E1E] border border-[#27272A] rounded p-4 space-y-2">
+                  <p className="text-xs text-[#A1A1AA] uppercase">Link de referido</p>
+                  <div className="flex gap-2">
+                    <Input value={billingProfile.referral_link || ''} readOnly />
+                    <Button type="button" variant="outline" onClick={() => copyText(billingProfile.referral_link || '', 'Referral link')}>
+                      <Copy size={14} />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-[#1E1E1E] border border-[#27272A] rounded p-4 space-y-1">
+                <p className="text-xs text-[#A1A1AA] uppercase">Dirección de depósito de la plataforma</p>
+                <div className="flex gap-2">
+                  <Input value={billingProfile.platform_wallet_address || 'Pendiente de configurar por admin'} readOnly />
+                  <Button type="button" variant="outline" onClick={() => copyText(billingProfile.platform_wallet_address || '', 'Platform wallet')} disabled={!billingProfile.platform_wallet_address}>
+                    <Copy size={14} />
+                  </Button>
+                </div>
+                <p className="text-xs text-[#A1A1AA]">Tus ganancias positivas generan una comisión automática de plataforma y el admin controla esta dirección desde su panel.</p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="bg-[#1E1E1E] border border-[#27272A] rounded p-4">
+                  <p className="text-xs text-[#A1A1AA] uppercase">Comisiones pagadas</p>
+                  <p className="text-xl font-bold text-white mt-2">${Number(billingProfile.platform_commissions_paid_usd || 0).toFixed(2)}</p>
+                </div>
+                <div className="bg-[#1E1E1E] border border-[#27272A] rounded p-4">
+                  <p className="text-xs text-[#A1A1AA] uppercase">Te refirió</p>
+                  <p className="text-xl font-bold text-white mt-2">{billingProfile.referred_by_code || 'Sin referente'}</p>
+                </div>
+              </div>
+
+              <Button onClick={handleSaveBilling} className="bg-[#00D4FF] text-black">
+                Guardar configuración de billing
+              </Button>
             </div>
           </TabsContent>
         </Tabs>
@@ -179,32 +308,15 @@ const Settings = () => {
               </div>
               <div>
                 <Label>API Key</Label>
-                <Input
-                  value={formData.api_key}
-                  onChange={(e) => setFormData({...formData, api_key: e.target.value})}
-                  required
-                  data-testid="api-key-input"
-                  placeholder="Your API key"
-                />
+                <Input value={formData.api_key} onChange={(e) => setFormData({...formData, api_key: e.target.value})} required data-testid="api-key-input" placeholder="Your API key" />
               </div>
               <div>
                 <Label>API Secret</Label>
-                <Input
-                  type="password"
-                  value={formData.api_secret}
-                  onChange={(e) => setFormData({...formData, api_secret: e.target.value})}
-                  required
-                  data-testid="api-secret-input"
-                  placeholder="Your API secret"
-                />
+                <Input type="password" value={formData.api_secret} onChange={(e) => setFormData({...formData, api_secret: e.target.value})} required data-testid="api-secret-input" placeholder="Your API secret" />
               </div>
               <div>
                 <Label>API Passphrase (Optional)</Label>
-                <Input
-                  value={formData.api_passphrase}
-                  onChange={(e) => setFormData({...formData, api_passphrase: e.target.value})}
-                  placeholder="Required for some exchanges"
-                />
+                <Input value={formData.api_passphrase} onChange={(e) => setFormData({...formData, api_passphrase: e.target.value})} placeholder="Required for some exchanges" />
               </div>
               <Button type="submit" className="w-full bg-[#00D4FF] text-black" data-testid="submit-add-exchange">
                 Connect Exchange
